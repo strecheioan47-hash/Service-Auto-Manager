@@ -23,7 +23,11 @@ import type {
   Customer,
   CustomerInput,
   Dashboard,
+  Estimate,
+  EstimateInput,
+  EstimateUpdate,
   HealthStatus,
+  Invoice,
   ListVehiclesParams,
   ServiceVisit,
   ServiceVisitInput,
@@ -884,4 +888,449 @@ export const useCreateServiceVisit = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getCreateServiceVisitMutationOptions(options));
     }
+
+export const getListEstimatesUrl = () => {
+
+
+
+
+  return `/api/estimates`
+}
+
+/**
+ * @summary List estimates
+ */
+export const listEstimates = async ( options?: Parameters<typeof customFetch>[1]): Promise<Estimate[]> => {
+
+  return customFetch<Estimate[]>(getListEstimatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListEstimatesQueryKey = () => {
+    return [
+    `/api/estimates`
+    ] as const;
+    }
+
+
+export const getListEstimatesQueryOptions = <TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEstimatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEstimates>>> = ({ signal }) => listEstimates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListEstimatesQueryResult = NonNullable<Awaited<ReturnType<typeof listEstimates>>>
+export type ListEstimatesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List estimates
+ */
+
+export function useListEstimates<TData = Awaited<ReturnType<typeof listEstimates>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listEstimates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListEstimatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateEstimateUrl = () => {
+
+
+
+
+  return `/api/estimates`
+}
+
+/**
+ * @summary Create an estimate
+ */
+export const createEstimate = async (estimateInput: EstimateInput, options?: Parameters<typeof customFetch>[1]): Promise<Estimate> => {
+
+  return customFetch<Estimate>(getCreateEstimateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(estimateInput)
+  }
+);}
+
+
+
+
+
+export const getCreateEstimateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEstimate>>, TError,{data: BodyType<EstimateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createEstimate>>, TError,{data: BodyType<EstimateInput>}, TContext> => {
+
+const mutationKey = ['createEstimate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createEstimate>>, {data: BodyType<EstimateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createEstimate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof createEstimate>>>
+    export type CreateEstimateMutationBody = BodyType<EstimateInput>
+    export type CreateEstimateMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create an estimate
+ */
+export const useCreateEstimate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEstimate>>, TError,{data: BodyType<EstimateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createEstimate>>,
+        TError,
+        {data: BodyType<EstimateInput>},
+        TContext
+      > => {
+      return useMutation(getCreateEstimateMutationOptions(options));
+    }
+
+export const getGetEstimateUrl = (id: number,) => {
+
+
+
+
+  return `/api/estimates/${id}`
+}
+
+/**
+ * @summary Get an estimate
+ */
+export const getEstimate = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Estimate> => {
+
+  return customFetch<Estimate>(getGetEstimateUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEstimateQueryKey = (id: number,) => {
+    return [
+    `/api/estimates/${id}`
+    ] as const;
+    }
+
+
+export const getGetEstimateQueryOptions = <TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEstimateQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEstimate>>> = ({ signal }) => getEstimate(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEstimateQueryResult = NonNullable<Awaited<ReturnType<typeof getEstimate>>>
+export type GetEstimateQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get an estimate
+ */
+
+export function useGetEstimate<TData = Awaited<ReturnType<typeof getEstimate>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEstimate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEstimateQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateEstimateUrl = (id: number,) => {
+
+
+
+
+  return `/api/estimates/${id}`
+}
+
+/**
+ * @summary Update estimate status
+ */
+export const updateEstimate = async (id: number,
+    estimateUpdate: EstimateUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Estimate> => {
+
+  return customFetch<Estimate>(getUpdateEstimateUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(estimateUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateEstimateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEstimate>>, TError,{id: number;data: BodyType<EstimateUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateEstimate>>, TError,{id: number;data: BodyType<EstimateUpdate>}, TContext> => {
+
+const mutationKey = ['updateEstimate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateEstimate>>, {id: number;data: BodyType<EstimateUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateEstimate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof updateEstimate>>>
+    export type UpdateEstimateMutationBody = BodyType<EstimateUpdate>
+    export type UpdateEstimateMutationError = ErrorType<void>
+
+    /**
+ * @summary Update estimate status
+ */
+export const useUpdateEstimate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEstimate>>, TError,{id: number;data: BodyType<EstimateUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateEstimate>>,
+        TError,
+        {id: number;data: BodyType<EstimateUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateEstimateMutationOptions(options));
+    }
+
+export const getCreateInvoiceFromEstimateUrl = (id: number,) => {
+
+
+
+
+  return `/api/estimates/${id}/invoice`
+}
+
+/**
+ * @summary Create an invoice from an estimate
+ */
+export const createInvoiceFromEstimate = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Invoice> => {
+
+  return customFetch<Invoice>(getCreateInvoiceFromEstimateUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateInvoiceFromEstimateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvoiceFromEstimate>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createInvoiceFromEstimate>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['createInvoiceFromEstimate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createInvoiceFromEstimate>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  createInvoiceFromEstimate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateInvoiceFromEstimateMutationResult = NonNullable<Awaited<ReturnType<typeof createInvoiceFromEstimate>>>
+
+    export type CreateInvoiceFromEstimateMutationError = ErrorType<void>
+
+    /**
+ * @summary Create an invoice from an estimate
+ */
+export const useCreateInvoiceFromEstimate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createInvoiceFromEstimate>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createInvoiceFromEstimate>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getCreateInvoiceFromEstimateMutationOptions(options));
+    }
+
+export const getListInvoicesUrl = () => {
+
+
+
+
+  return `/api/invoices`
+}
+
+/**
+ * @summary List invoices
+ */
+export const listInvoices = async ( options?: Parameters<typeof customFetch>[1]): Promise<Invoice[]> => {
+
+  return customFetch<Invoice[]>(getListInvoicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListInvoicesQueryKey = () => {
+    return [
+    `/api/invoices`
+    ] as const;
+    }
+
+
+export const getListInvoicesQueryOptions = <TData = Awaited<ReturnType<typeof listInvoices>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInvoices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListInvoicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listInvoices>>> = ({ signal }) => listInvoices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listInvoices>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListInvoicesQueryResult = NonNullable<Awaited<ReturnType<typeof listInvoices>>>
+export type ListInvoicesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List invoices
+ */
+
+export function useListInvoices<TData = Awaited<ReturnType<typeof listInvoices>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInvoices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListInvoicesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

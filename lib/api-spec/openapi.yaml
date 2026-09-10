@@ -18,6 +18,10 @@ tags:
     description: Customer management operations
   - name: service-visits
     description: Service visit operations
+  - name: estimates
+    description: Estimate and parts operations
+  - name: invoices
+    description: Invoice operations
 paths:
   /healthz:
     get:
@@ -195,9 +199,113 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceVisit"
+  /estimates:
+    get:
+      operationId: listEstimates
+      tags: [estimates]
+      summary: List estimates
+      responses:
+        "200":
+          description: Estimate list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Estimate"
+    post:
+      operationId: createEstimate
+      tags: [estimates]
+      summary: Create an estimate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstimateInput"
+      responses:
+        "201":
+          description: Created estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Estimate"
+  /estimates/{id}:
+    get:
+      operationId: getEstimate
+      tags: [estimates]
+      summary: Get an estimate
+      parameters:
+        - $ref: "#/components/parameters/EstimateId"
+      responses:
+        "200":
+          description: Estimate details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Estimate"
+        "404":
+          description: Estimate not found
+    patch:
+      operationId: updateEstimate
+      tags: [estimates]
+      summary: Update estimate status
+      parameters:
+        - $ref: "#/components/parameters/EstimateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstimateUpdate"
+      responses:
+        "200":
+          description: Updated estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Estimate"
+        "404":
+          description: Estimate not found
+  /estimates/{id}/invoice:
+    post:
+      operationId: createInvoiceFromEstimate
+      tags: [invoices]
+      summary: Create an invoice from an estimate
+      parameters:
+        - $ref: "#/components/parameters/EstimateId"
+      responses:
+        "201":
+          description: Created invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "404":
+          description: Estimate not found
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices
+      responses:
+        "200":
+          description: Invoice list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
 components:
   parameters:
     VehicleId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    EstimateId:
       name: id
       in: path
       required: true
@@ -375,6 +483,123 @@ components:
           enum: [in_service, ready, waiting_parts, completed]
         date:
           type: string
+        total:
+          type: number
+    EstimateItem:
+      type: object
+      required: [id, type, description, quantity, unitPrice, total]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [part, labor]
+        description:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+        total:
+          type: number
+    EstimateItemInput:
+      type: object
+      required: [type, description, quantity, unitPrice]
+      properties:
+        type:
+          type: string
+          enum: [part, labor]
+        description:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+    Estimate:
+      type: object
+      required: [id, vehicleId, vehicleLabel, plate, customerName, issue, status, date, notes, subtotal, vat, total, items]
+      properties:
+        id:
+          type: integer
+        vehicleId:
+          type: integer
+        vehicleLabel:
+          type: string
+        plate:
+          type: string
+        customerName:
+          type: string
+        issue:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, approved, rejected, invoiced]
+        date:
+          type: string
+        notes:
+          type: ["string", "null"]
+        subtotal:
+          type: number
+        vat:
+          type: number
+        total:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EstimateItem"
+    EstimateInput:
+      type: object
+      required: [vehicleId, issue, status, date, items]
+      properties:
+        vehicleId:
+          type: integer
+        issue:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, approved, rejected, invoiced]
+        date:
+          type: string
+        notes:
+          type: ["string", "null"]
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/EstimateItemInput"
+    EstimateUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [draft, sent, approved, rejected, invoiced]
+    Invoice:
+      type: object
+      required: [id, estimateId, invoiceNumber, vehicleLabel, customerName, status, issueDate, dueDate, subtotal, vat, total]
+      properties:
+        id:
+          type: integer
+        estimateId:
+          type: integer
+        invoiceNumber:
+          type: string
+        vehicleLabel:
+          type: string
+        customerName:
+          type: string
+        status:
+          type: string
+          enum: [draft, issued, paid]
+        issueDate:
+          type: string
+        dueDate:
+          type: string
+        subtotal:
+          type: number
+        vat:
+          type: number
         total:
           type: number
 

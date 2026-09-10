@@ -154,6 +154,126 @@ export interface ServiceVisitInput {
   total: number;
 }
 
+export type EstimateItemType = typeof EstimateItemType[keyof typeof EstimateItemType];
+
+
+export const EstimateItemType = {
+  part: 'part',
+  labor: 'labor',
+} as const;
+
+export interface EstimateItem {
+  id: number;
+  type: EstimateItemType;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+export type EstimateItemInputType = typeof EstimateItemInputType[keyof typeof EstimateItemInputType];
+
+
+export const EstimateItemInputType = {
+  part: 'part',
+  labor: 'labor',
+} as const;
+
+export interface EstimateItemInput {
+  type: EstimateItemInputType;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export type EstimateStatus = typeof EstimateStatus[keyof typeof EstimateStatus];
+
+
+export const EstimateStatus = {
+  draft: 'draft',
+  sent: 'sent',
+  approved: 'approved',
+  rejected: 'rejected',
+  invoiced: 'invoiced',
+} as const;
+
+export interface Estimate {
+  id: number;
+  vehicleId: number;
+  vehicleLabel: string;
+  plate: string;
+  customerName: string;
+  issue: string;
+  status: EstimateStatus;
+  date: string;
+  /** @nullable */
+  notes: string | null;
+  subtotal: number;
+  vat: number;
+  total: number;
+  items: EstimateItem[];
+}
+
+export type EstimateInputStatus = typeof EstimateInputStatus[keyof typeof EstimateInputStatus];
+
+
+export const EstimateInputStatus = {
+  draft: 'draft',
+  sent: 'sent',
+  approved: 'approved',
+  rejected: 'rejected',
+  invoiced: 'invoiced',
+} as const;
+
+export interface EstimateInput {
+  vehicleId: number;
+  issue: string;
+  status: EstimateInputStatus;
+  date: string;
+  /** @nullable */
+  notes?: string | null;
+  /** @minItems 1 */
+  items: EstimateItemInput[];
+}
+
+export type EstimateUpdateStatus = typeof EstimateUpdateStatus[keyof typeof EstimateUpdateStatus];
+
+
+export const EstimateUpdateStatus = {
+  draft: 'draft',
+  sent: 'sent',
+  approved: 'approved',
+  rejected: 'rejected',
+  invoiced: 'invoiced',
+} as const;
+
+export interface EstimateUpdate {
+  status: EstimateUpdateStatus;
+}
+
+export type InvoiceStatus = typeof InvoiceStatus[keyof typeof InvoiceStatus];
+
+
+export const InvoiceStatus = {
+  draft: 'draft',
+  issued: 'issued',
+  paid: 'paid',
+} as const;
+
+export interface Invoice {
+  id: number;
+  estimateId: number;
+  invoiceNumber: string;
+  vehicleLabel: string;
+  customerName: string;
+  status: InvoiceStatus;
+  issueDate: string;
+  dueDate: string;
+  subtotal: number;
+  vat: number;
+  total: number;
+}
+
 export type ListVehiclesParams = {
 search?: string;
 status?: ListVehiclesStatus;

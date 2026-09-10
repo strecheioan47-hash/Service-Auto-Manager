@@ -17,6 +17,7 @@ import type {
 } from '@workspace/api-client-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
+import Estimates from '@/pages/estimates';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     { href: '/vehicles', label: 'Autovehicule', icon: CarFront },
     { href: '/customers', label: 'Clienți', icon: UsersRound },
     { href: '/service-visits', label: 'Istoric service', icon: ClipboardList },
+    { href: '/estimates', label: 'Devize & facturi', icon: CreditCard },
   ];
   return <div className="app-shell noise">
     <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
@@ -62,7 +64,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
     </aside>
     <div className="main-column">
-      <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>Atelier Nord</span><span className="slash">/</span><strong>{location === '/' ? 'Panou de control' : location.startsWith('/vehicles') ? 'Autovehicule' : location.startsWith('/customers') ? 'Clienți' : 'Istoric service'}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> Joi, 24 octombrie 2024</div><button className="icon-button" title="Notificări" data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">AM</div></div></header>
+      <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>Atelier Nord</span><span className="slash">/</span><strong>{location === '/' ? 'Panou de control' : location.startsWith('/vehicles') ? 'Autovehicule' : location.startsWith('/customers') ? 'Clienți' : location.startsWith('/estimates') ? 'Devize & facturi' : 'Istoric service'}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> Joi, 24 octombrie 2024</div><button className="icon-button" title="Notificări" data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">AM</div></div></header>
       <main className="page-wrap">{children}</main>
     </div>
   </div>;
@@ -205,7 +207,7 @@ function ServiceVisits() {
 
 function Router() {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><Shell><Switch><Route path="/" component={Dashboard} /><Route path="/vehicles" component={Vehicles} /><Route path="/vehicles/:id" component={VehicleDetail} /><Route path="/customers" component={Customers} /><Route path="/service-visits" component={ServiceVisits} /><Route component={NotFound} /></Switch></Shell></ErrorBoundary>;
+  return <ErrorBoundary resetKey={location}><Shell><Switch><Route path="/" component={Dashboard} /><Route path="/vehicles" component={Vehicles} /><Route path="/vehicles/:id" component={VehicleDetail} /><Route path="/customers" component={Customers} /><Route path="/service-visits" component={ServiceVisits} /><Route path="/estimates" component={Estimates} /><Route component={NotFound} /></Switch></Shell></ErrorBoundary>;
 }
 function App() { return <QueryClientProvider client={queryClient}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter></QueryClientProvider>; }
 export default App;

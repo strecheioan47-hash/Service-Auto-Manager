@@ -249,3 +249,182 @@ export const CreateServiceVisitResponse = zod.object({
 })
 
 
+/**
+ * @summary List estimates
+ */
+export const ListEstimatesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "plate": zod.string(),
+  "customerName": zod.string(),
+  "issue": zod.string(),
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced']),
+  "date": zod.string(),
+  "notes": zod.string().nullable(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
+  "total": zod.number()
+}))
+})
+export const ListEstimatesResponse = zod.array(ListEstimatesResponseItem)
+
+
+/**
+ * @summary Create an estimate
+ */
+
+
+
+export const CreateEstimateBody = zod.object({
+  "vehicleId": zod.number().int(),
+  "issue": zod.string(),
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced']),
+  "date": zod.string(),
+  "notes": zod.string().nullish(),
+  "items": zod.array(zod.object({
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number()
+})).min(1)
+})
+
+export const CreateEstimateResponse = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "plate": zod.string(),
+  "customerName": zod.string(),
+  "issue": zod.string(),
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced']),
+  "date": zod.string(),
+  "notes": zod.string().nullable(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
+  "total": zod.number()
+}))
+})
+
+
+/**
+ * @summary Get an estimate
+ */
+export const GetEstimateParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const GetEstimateResponse = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "plate": zod.string(),
+  "customerName": zod.string(),
+  "issue": zod.string(),
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced']),
+  "date": zod.string(),
+  "notes": zod.string().nullable(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
+  "total": zod.number()
+}))
+})
+
+
+/**
+ * @summary Update estimate status
+ */
+export const UpdateEstimateParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const UpdateEstimateBody = zod.object({
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced'])
+})
+
+export const UpdateEstimateResponse = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "plate": zod.string(),
+  "customerName": zod.string(),
+  "issue": zod.string(),
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced']),
+  "date": zod.string(),
+  "notes": zod.string().nullable(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number(),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
+  "total": zod.number()
+}))
+})
+
+
+/**
+ * @summary Create an invoice from an estimate
+ */
+export const CreateInvoiceFromEstimateParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const CreateInvoiceFromEstimateResponse = zod.object({
+  "id": zod.number().int(),
+  "estimateId": zod.number().int(),
+  "invoiceNumber": zod.string(),
+  "vehicleLabel": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['draft', 'issued', 'paid']),
+  "issueDate": zod.string(),
+  "dueDate": zod.string(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary List invoices
+ */
+export const ListInvoicesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "estimateId": zod.number().int(),
+  "invoiceNumber": zod.string(),
+  "vehicleLabel": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['draft', 'issued', 'paid']),
+  "issueDate": zod.string(),
+  "dueDate": zod.string(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number()
+})
+export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)
+
+
