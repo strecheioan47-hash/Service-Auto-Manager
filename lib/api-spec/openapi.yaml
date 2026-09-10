@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Service Auto Manager API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Service dashboard operations
+  - name: vehicles
+    description: Vehicle management operations
+  - name: customers
+    description: Customer management operations
+  - name: service-visits
+    description: Service visit operations
 paths:
   /healthz:
     get:
@@ -24,7 +32,177 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get dashboard overview
+      responses:
+        "200":
+          description: Dashboard overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+  /vehicles:
+    get:
+      operationId: listVehicles
+      tags: [vehicles]
+      summary: List vehicles
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, in_service, ready, waiting_parts, completed]
+      responses:
+        "200":
+          description: Vehicle list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vehicle"
+    post:
+      operationId: createVehicle
+      tags: [vehicles]
+      summary: Add a vehicle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleInput"
+      responses:
+        "201":
+          description: Created vehicle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+  /vehicles/{id}:
+    get:
+      operationId: getVehicle
+      tags: [vehicles]
+      summary: Get a vehicle
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      responses:
+        "200":
+          description: Vehicle details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+        "404":
+          description: Vehicle not found
+    patch:
+      operationId: updateVehicle
+      tags: [vehicles]
+      summary: Update a vehicle
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleUpdate"
+      responses:
+        "200":
+          description: Updated vehicle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vehicle"
+        "404":
+          description: Vehicle not found
+    delete:
+      operationId: deleteVehicle
+      tags: [vehicles]
+      summary: Delete a vehicle
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      responses:
+        "204":
+          description: Vehicle deleted
+        "404":
+          description: Vehicle not found
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List customers
+      responses:
+        "200":
+          description: Customer list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Add a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+  /service-visits:
+    get:
+      operationId: listServiceVisits
+      tags: [service-visits]
+      summary: List service visits
+      responses:
+        "200":
+          description: Service visit list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceVisit"
+    post:
+      operationId: createServiceVisit
+      tags: [service-visits]
+      summary: Add a service visit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceVisitInput"
+      responses:
+        "201":
+          description: Created service visit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceVisit"
 components:
+  parameters:
+    VehicleId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +211,170 @@ components:
           type: string
       required:
         - status
+    Dashboard:
+      type: object
+      required: [totalVehicles, inService, readyForPickup, openIssues, monthlyRevenue, recentVisits]
+      properties:
+        totalVehicles:
+          type: integer
+        inService:
+          type: integer
+        readyForPickup:
+          type: integer
+        openIssues:
+          type: integer
+        monthlyRevenue:
+          type: number
+        recentVisits:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceVisit"
+    Customer:
+      type: object
+      required: [id, name, phone, email, vehicleCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        vehicleCount:
+          type: integer
+    CustomerInput:
+      type: object
+      required: [name, phone]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 1
+        email:
+          type: ["string", "null"]
+    Vehicle:
+      type: object
+      required: [id, customerId, customerName, make, model, year, plate, vin, mileage, fuel, status, issue, lastVisit, estimatedCost]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        plate:
+          type: string
+        vin:
+          type: string
+        mileage:
+          type: integer
+        fuel:
+          type: string
+        status:
+          type: string
+          enum: [in_service, ready, waiting_parts, completed]
+        issue:
+          type: ["string", "null"]
+        lastVisit:
+          type: ["string", "null"]
+        estimatedCost:
+          type: number
+    VehicleInput:
+      type: object
+      required: [customerId, make, model, year, plate, vin, mileage, fuel, status]
+      properties:
+        customerId:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        plate:
+          type: string
+        vin:
+          type: string
+        mileage:
+          type: integer
+        fuel:
+          type: string
+        status:
+          type: string
+          enum: [in_service, ready, waiting_parts, completed]
+        issue:
+          type: ["string", "null"]
+        estimatedCost:
+          type: number
+    VehicleUpdate:
+      type: object
+      properties:
+        customerId:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        plate:
+          type: string
+        vin:
+          type: string
+        mileage:
+          type: integer
+        fuel:
+          type: string
+        status:
+          type: string
+          enum: [in_service, ready, waiting_parts, completed]
+        issue:
+          type: ["string", "null"]
+        estimatedCost:
+          type: number
+    ServiceVisit:
+      type: object
+      required: [id, vehicleId, vehicleLabel, customerName, issue, status, date, total]
+      properties:
+        id:
+          type: integer
+        vehicleId:
+          type: integer
+        vehicleLabel:
+          type: string
+        customerName:
+          type: string
+        issue:
+          type: string
+        status:
+          type: string
+          enum: [in_service, ready, waiting_parts, completed]
+        date:
+          type: string
+        total:
+          type: number
+    ServiceVisitInput:
+      type: object
+      required: [vehicleId, issue, status, date, total]
+      properties:
+        vehicleId:
+          type: integer
+        issue:
+          type: string
+        status:
+          type: string
+          enum: [in_service, ready, waiting_parts, completed]
+        date:
+          type: string
+        total:
+          type: number
 

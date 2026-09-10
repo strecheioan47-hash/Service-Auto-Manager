@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Service Auto Manager"
+description = "Aplicație de management pentru service-uri auto, cu evidența clienților, mașinilor, problemelor, lucrărilor și istoricului de service."
+version = "1.0.0"
+id = "artifacts/service-auto-manager"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19556
+
+[services.development]
+run = "pnpm --filter @workspace/service-auto-manager run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/service-auto-manager", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/service-auto-manager/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19556"
+BASE_PATH = "/"

@@ -1,6 +1,6 @@
-# [Project name]
+# Service Auto Manager
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Aplicație pentru service-uri auto care centralizează clienții, autovehiculele, problemele, lucrările și istoricul de service.
 
 ## Run & Operate
 
@@ -22,15 +22,20 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/service-auto-manager` — aplicația web pentru dashboard, autovehicule, clienți și istoricul de service
+- `artifacts/api-server/src/routes/garage.ts` — rutele API pentru datele service-ului
+- `lib/api-spec/openapi.yaml` — contractul sursă pentru API și clientul generat
+- `lib/db/src/schema/garage.ts` — schema PostgreSQL pentru clienți, autovehicule și vizite
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- OpenAPI este sursa unică pentru contractul API; hook-urile React sunt generate și folosite în interfață.
+- Datele de service sunt modelate separat de autovehicule pentru a păstra istoricul complet al intervențiilor.
+- Statusurile autovehiculelor sunt controlate prin enum-ul `in_service`, `ready`, `waiting_parts`, `completed`.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Dashboard-ul arată rapid mașinile active, cele gata de ridicare, problemele deschise și activitatea recentă. Echipa poate adăuga și căuta autovehicule după client, marcă, model, număr sau VIN, poate actualiza statusul și poate administra clienții și vizitele de service.
 
 ## User preferences
 
@@ -38,7 +43,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- După orice schimbare în `lib/api-spec/openapi.yaml`, rulează codegen înainte de verificarea aplicațiilor.
+- Schema locală se aplică în baza de dezvoltare cu `pnpm --filter @workspace/db run push`.
 
 ## Pointers
 
