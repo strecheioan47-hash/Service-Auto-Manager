@@ -45,36 +45,36 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: '#f07c22',
-    colorForeground: '#172235',
+    colorPrimary: '#0E8074',
+    colorForeground: '#14181F',
     colorMutedForeground: '#667085',
     colorDanger: '#bf3b31',
-    colorBackground: '#fffdf8',
-    colorInput: '#fffdf8',
-    colorInputForeground: '#172235',
-    colorNeutral: '#ded7ca',
+    colorBackground: '#ffffff',
+    colorInput: '#ffffff',
+    colorInputForeground: '#14181F',
+    colorNeutral: '#E2E5EA',
     fontFamily: 'DM Sans, sans-serif',
     borderRadius: '0.5rem',
   },
   elements: {
     rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-[#fffdf8] rounded-2xl w-[440px] max-w-full overflow-hidden',
+    cardBox: 'bg-white rounded-2xl w-[440px] max-w-full overflow-hidden',
     card: '!shadow-none !border-0 !bg-transparent !rounded-none',
     footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[#172235]',
+    headerTitle: 'text-[#14181F]',
     headerSubtitle: 'text-[#667085]',
-    socialButtonsBlockButtonText: 'text-[#172235]',
-    formFieldLabel: 'text-[#172235]',
-    footerActionLink: 'text-[#c85c10]',
+    socialButtonsBlockButtonText: 'text-[#14181F]',
+    formFieldLabel: 'text-[#14181F]',
+    footerActionLink: 'text-[#0B6D62]',
     footerActionText: 'text-[#667085]',
     dividerText: 'text-[#667085]',
-    formButtonPrimary: 'bg-[#f07c22] hover:bg-[#d96913] text-[#172235]',
-    formFieldInput: 'border-[#ded7ca] bg-[#fffdf8] text-[#172235]',
-    socialButtonsBlockButton: 'border-[#ded7ca] bg-[#fffdf8]',
-    dividerLine: 'bg-[#ded7ca]',
+    formButtonPrimary: 'bg-[#0E8074] hover:bg-[#0B6659] text-white',
+    formFieldInput: 'border-[#E2E5EA] bg-white text-[#14181F]',
+    socialButtonsBlockButton: 'border-[#E2E5EA] bg-white',
+    dividerLine: 'bg-[#E2E5EA]',
     alert: 'border-[#f0c4a4] bg-[#fff4eb]',
     alertText: 'text-[#8b3f15]',
-    otpCodeFieldInput: 'border-[#ded7ca] bg-[#fffdf8] text-[#172235]',
+    otpCodeFieldInput: 'border-[#E2E5EA] bg-white text-[#14181F]',
   },
 };
 const statusLabels: Record<string, string> = {
@@ -116,7 +116,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   ];
   return <div className="app-shell noise">
     <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
-      <div className="brand-lockup"><IconMark /><div><strong>service auto</strong><small>MANAGER</small></div></div>
+      <div className="brand-lockup"><IconMark /><div><strong>Tuscia Motors</strong><small>SERVICE AUTO</small></div></div>
       <div className="shop-status"><span className="live-pip" /> Atelier deschis <span className="shop-time">08:00—18:00</span></div>
       <nav className="main-nav" aria-label="Navigare principală">
         <p className="nav-kicker">WORKSHOP / 01</p>
@@ -135,7 +135,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
     </aside>
     <div className="main-column">
-       <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>Atelier Nord</span><span className="slash">/</span><strong>{location === '/user-portal' ? 'Panou de control' : location.startsWith('/vehicles') ? 'Autovehicule' : location.startsWith('/customers') ? 'Clienți' : location.startsWith('/estimates') ? 'Devize & facturi' : 'Istoric service'}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> Joi, 24 octombrie 2024</div><button className="icon-button" title="Notificări" data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">{initials}</div></div></header>
+       <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>Tuscia Motors</span><span className="slash">/</span><strong>{location === '/user-portal' ? 'Panou de control' : location.startsWith('/vehicles') ? 'Autovehicule' : location.startsWith('/customers') ? 'Clienți' : location.startsWith('/estimates') ? 'Devize & facturi' : 'Istoric service'}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> Joi, 24 octombrie 2024</div><button className="icon-button" title="Notificări" data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">{initials}</div></div></header>
       <main className="page-wrap">{children}</main>
     </div>
   </div>;
@@ -244,10 +244,10 @@ function VisitForm({ vehicles, onClose, onSaved }: { vehicles: Vehicle[]; onClos
 
 function Dashboard() {
   const dashboard = useGetDashboard({ query: { queryKey: getGetDashboardQueryKey() } }); const [location, setLocation] = useLocation();
-  if (dashboard.isLoading) return <><PageHeader eyebrow="ATELIER NORD / 24 OCT" title="Panou de control" description="Imaginea de ansamblu a atelierului, într-un singur loc." /><LoadingPanel rows={5} /></>;
+  if (dashboard.isLoading) return <><PageHeader eyebrow="TUSCIA MOTORS / 24 OCT" title="Panou de control" description="Imaginea de ansamblu a atelierului, într-un singur loc." /><LoadingPanel rows={5} /></>;
   if (dashboard.isError || !dashboard.data) return <ErrorPanel onRetry={() => dashboard.refetch()} />;
   const d = dashboard.data;
-  return <div className="page-enter"><PageHeader eyebrow="ATELIER NORD / 24 OCT" title="Panou de control" description="Imaginea de ansamblu a atelierului, într-un singur loc." action={<Link href="/vehicles" className="button button-primary" data-testid="link-dashboard-add-vehicle"><Plus size={17} />Adaugă autovehicul</Link>} />
+  return <div className="page-enter"><PageHeader eyebrow="TUSCIA MOTORS / 24 OCT" title="Panou de control" description="Imaginea de ansamblu a atelierului, într-un singur loc." action={<Link href="/vehicles" className="button button-primary" data-testid="link-dashboard-add-vehicle"><Plus size={17} />Adaugă autovehicul</Link>} />
     <section className="metric-grid">
       <Metric label="Autovehicule în registru" value={d.totalVehicles} detail="total activ" icon={<CarFront />} accent="amber" />
       <Metric label="În lucru acum" value={d.inService} detail="pe elevator / stand" icon={<Wrench />} accent="orange" />
@@ -312,8 +312,8 @@ function stripBase(path: string) {
 function PublicLanding() {
   return <main className="auth-landing noise">
     <section className="auth-landing-card">
-      <div className="auth-brand"><IconMark /><div><strong>service auto</strong><small>MANAGER</small></div></div>
-      <p className="eyebrow">ATELIER NORD / WORKSHOP 01</p>
+      <div className="auth-brand"><IconMark /><div><strong>Tuscia Motors</strong><small>SERVICE AUTO</small></div></div>
+      <p className="eyebrow">TUSCIA MOTORS / WORKSHOP 01</p>
       <h1>Ține atelierul sub control.</h1>
       <p className="auth-lead">Clienți, autovehicule, lucrări, devize și facturi — organizate într-un singur loc.</p>
       <div className="auth-actions">
@@ -326,11 +326,11 @@ function PublicLanding() {
 }
 
 function SignInPage() {
-  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>service auto <small>MANAGER</small></span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
 }
 
 function SignUpPage() {
-  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>service auto <small>MANAGER</small></span></div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
 }
 
 function HomeRoute() {

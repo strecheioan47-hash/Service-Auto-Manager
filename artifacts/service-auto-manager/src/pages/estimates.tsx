@@ -124,7 +124,7 @@ function estimateItemsRows(items: { description: string; type: string; quantity:
 function estimateDocumentHtml(estimate: Estimate) {
   return `
     <div class="doc-head">
-      <div class="doc-brand">Service auto<small>Manager · Atelier Nord</small></div>
+      <div class="doc-brand">Tuscia Motors<small>Service auto premium</small></div>
       <div class="doc-title"><h1>Deviz DV-${String(estimate.id).padStart(4, '0')}</h1><span>Data: ${dateLabel(estimate.date)}</span></div>
     </div>
     <div class="doc-meta">
@@ -139,7 +139,7 @@ function estimateDocumentHtml(estimate: Estimate) {
       <div class="grand"><span>Total</span><strong>${money(estimate.total)}</strong></div>
     </div>
     ${estimate.notes ? `<div class="doc-notes"><h4>Notițe</h4><p>${escapeHtml(estimate.notes)}</p></div>` : ''}
-    <div class="doc-footer">Document generat electronic · Service Auto Manager</div>
+    <div class="doc-footer">Document generat electronic · Tuscia Motors</div>
   `;
 }
 
@@ -149,7 +149,7 @@ function invoiceDocumentHtml(invoice: Invoice, items: EstimateItem[] | null) {
     : `<tr><td colspan="5">${escapeHtml(invoice.vehicleLabel)}</td></tr>`;
   return `
     <div class="doc-head">
-      <div class="doc-brand">Service auto<small>Manager · Atelier Nord</small></div>
+      <div class="doc-brand">Tuscia Motors<small>Service auto premium</small></div>
       <div class="doc-title"><h1>Factură ${escapeHtml(invoice.invoiceNumber)}</h1><span>Emisă: ${dateLabel(invoice.issueDate)} · Scadentă: ${dateLabel(invoice.dueDate)}</span></div>
     </div>
     <div class="doc-meta">
@@ -163,7 +163,7 @@ function invoiceDocumentHtml(invoice: Invoice, items: EstimateItem[] | null) {
       <div><span>TVA 19%</span><strong>${money(invoice.vat)}</strong></div>
       <div class="grand"><span>Total de plată</span><strong>${money(invoice.total)}</strong></div>
     </div>
-    <div class="doc-footer">Document generat electronic · Service Auto Manager</div>
+    <div class="doc-footer">Document generat electronic · Tuscia Motors</div>
   `;
 }
 
