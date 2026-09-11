@@ -16,8 +16,12 @@ tags:
     description: Vehicle management operations
   - name: customers
     description: Customer management operations
+  - name: technicians
+    description: Technician management operations
   - name: service-visits
     description: Service visit operations
+  - name: appointments
+    description: Appointment scheduling operations
   - name: estimates
     description: Estimate and parts operations
   - name: invoices
@@ -62,7 +66,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [all, in_service, ready, waiting_parts, completed]
+            enum: [all, received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
       responses:
         "200":
           description: Vehicle list
@@ -168,6 +172,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Customer"
+  /technicians:
+    get:
+      operationId: listTechnicians
+      tags: [technicians]
+      summary: List technicians
+      responses:
+        "200":
+          description: Technician list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Technician"
+    post:
+      operationId: createTechnician
+      tags: [technicians]
+      summary: Add a technician
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TechnicianInput"
+      responses:
+        "201":
+          description: Created technician
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Technician"
+  /technicians/{id}:
+    patch:
+      operationId: updateTechnician
+      tags: [technicians]
+      summary: Update a technician
+      parameters:
+        - $ref: "#/components/parameters/TechnicianId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TechnicianUpdate"
+      responses:
+        "200":
+          description: Updated technician
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Technician"
+        "404":
+          description: Technician not found
+    delete:
+      operationId: deleteTechnician
+      tags: [technicians]
+      summary: Delete a technician
+      parameters:
+        - $ref: "#/components/parameters/TechnicianId"
+      responses:
+        "204":
+          description: Technician deleted
+        "404":
+          description: Technician not found
   /service-visits:
     get:
       operationId: listServiceVisits
@@ -199,6 +267,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceVisit"
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List appointments
+      responses:
+        "200":
+          description: Appointment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Schedule an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Created appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+  /appointments/{id}:
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update an appointment
+      parameters:
+        - $ref: "#/components/parameters/AppointmentId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Appointment not found
+    delete:
+      operationId: deleteAppointment
+      tags: [appointments]
+      summary: Cancel/delete an appointment
+      parameters:
+        - $ref: "#/components/parameters/AppointmentId"
+      responses:
+        "204":
+          description: Appointment deleted
+        "404":
+          description: Appointment not found
   /estimates:
     get:
       operationId: listEstimates
@@ -311,6 +443,18 @@ components:
       required: true
       schema:
         type: integer
+    TechnicianId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    AppointmentId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   schemas:
     HealthStatus:
       type: object
@@ -321,7 +465,7 @@ components:
         - status
     Dashboard:
       type: object
-      required: [totalVehicles, inService, readyForPickup, openIssues, monthlyRevenue, recentVisits]
+      required: [totalVehicles, inService, readyForPickup, openIssues, monthlyRevenue, recentVisits, upcomingServices, todayAppointments]
       properties:
         totalVehicles:
           type: integer
@@ -337,6 +481,35 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ServiceVisit"
+        upcomingServices:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceReminder"
+        todayAppointments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Appointment"
+    ServiceReminder:
+      type: object
+      required: [vehicleId, vehicleLabel, plate, customerName, customerPhone, dueDate, dueMileage, reason]
+      properties:
+        vehicleId:
+          type: integer
+        vehicleLabel:
+          type: string
+        plate:
+          type: string
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+        dueMileage:
+          type: ["integer", "null"]
+        reason:
+          type: string
+          enum: [date, mileage]
     Customer:
       type: object
       required: [id, name, phone, email, vehicleCount]
@@ -365,7 +538,7 @@ components:
           type: ["string", "null"]
     Vehicle:
       type: object
-      required: [id, customerId, customerName, make, model, year, plate, vin, mileage, fuel, status, issue, lastVisit, estimatedCost]
+      required: [id, customerId, customerName, technicianId, technicianName, make, model, year, plate, vin, mileage, fuel, status, issue, lastVisit, estimatedCost, nextServiceDate, nextServiceMileage]
       properties:
         id:
           type: integer
@@ -373,6 +546,10 @@ components:
           type: integer
         customerName:
           type: string
+        technicianId:
+          type: ["integer", "null"]
+        technicianName:
+          type: ["string", "null"]
         make:
           type: string
         model:
@@ -389,19 +566,25 @@ components:
           type: string
         status:
           type: string
-          enum: [in_service, ready, waiting_parts, completed]
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
         issue:
           type: ["string", "null"]
         lastVisit:
           type: ["string", "null"]
         estimatedCost:
           type: number
+        nextServiceDate:
+          type: ["string", "null"]
+        nextServiceMileage:
+          type: ["integer", "null"]
     VehicleInput:
       type: object
       required: [customerId, make, model, year, plate, vin, mileage, fuel, status]
       properties:
         customerId:
           type: integer
+        technicianId:
+          type: ["integer", "null"]
         make:
           type: string
         model:
@@ -418,16 +601,22 @@ components:
           type: string
         status:
           type: string
-          enum: [in_service, ready, waiting_parts, completed]
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
         issue:
           type: ["string", "null"]
         estimatedCost:
           type: number
+        nextServiceDate:
+          type: ["string", "null"]
+        nextServiceMileage:
+          type: ["integer", "null"]
     VehicleUpdate:
       type: object
       properties:
         customerId:
           type: integer
+        technicianId:
+          type: ["integer", "null"]
         make:
           type: string
         model:
@@ -444,14 +633,18 @@ components:
           type: string
         status:
           type: string
-          enum: [in_service, ready, waiting_parts, completed]
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
         issue:
           type: ["string", "null"]
         estimatedCost:
           type: number
+        nextServiceDate:
+          type: ["string", "null"]
+        nextServiceMileage:
+          type: ["integer", "null"]
     ServiceVisit:
       type: object
-      required: [id, vehicleId, vehicleLabel, customerName, issue, status, date, total]
+      required: [id, vehicleId, vehicleLabel, customerName, technicianId, technicianName, issue, status, date, total, items]
       properties:
         id:
           type: integer
@@ -461,30 +654,176 @@ components:
           type: string
         customerName:
           type: string
+        technicianId:
+          type: ["integer", "null"]
+        technicianName:
+          type: ["string", "null"]
         issue:
           type: string
         status:
           type: string
-          enum: [in_service, ready, waiting_parts, completed]
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
         date:
           type: string
         total:
           type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceVisitItem"
     ServiceVisitInput:
       type: object
-      required: [vehicleId, issue, status, date, total]
+      required: [vehicleId, issue, status, date, items]
       properties:
         vehicleId:
           type: integer
+        technicianId:
+          type: ["integer", "null"]
         issue:
           type: string
         status:
           type: string
-          enum: [in_service, ready, waiting_parts, completed]
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
         date:
           type: string
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ServiceVisitItemInput"
+    ServiceVisitItem:
+      type: object
+      required: [id, type, description, quantity, unitPrice, total]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [part, labor]
+        description:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
         total:
           type: number
+    ServiceVisitItemInput:
+      type: object
+      required: [type, description, quantity, unitPrice]
+      properties:
+        type:
+          type: string
+          enum: [part, labor]
+        description:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+    Technician:
+      type: object
+      required: [id, name, phone, specialization, active, activeVehicleCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        specialization:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        activeVehicleCount:
+          type: integer
+    TechnicianInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: ["string", "null"]
+        specialization:
+          type: ["string", "null"]
+        active:
+          type: boolean
+    TechnicianUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: ["string", "null"]
+        specialization:
+          type: ["string", "null"]
+        active:
+          type: boolean
+    Appointment:
+      type: object
+      required: [id, customerId, customerName, vehicleId, vehicleLabel, technicianId, technicianName, scheduledAt, reason, status, notes]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        vehicleId:
+          type: ["integer", "null"]
+        vehicleLabel:
+          type: ["string", "null"]
+        technicianId:
+          type: ["integer", "null"]
+        technicianName:
+          type: ["string", "null"]
+        scheduledAt:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, confirmed, completed, cancelled, no_show]
+        notes:
+          type: ["string", "null"]
+    AppointmentInput:
+      type: object
+      required: [customerId, scheduledAt, reason]
+      properties:
+        customerId:
+          type: integer
+        vehicleId:
+          type: ["integer", "null"]
+        technicianId:
+          type: ["integer", "null"]
+        scheduledAt:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, confirmed, completed, cancelled, no_show]
+        notes:
+          type: ["string", "null"]
+    AppointmentUpdate:
+      type: object
+      properties:
+        vehicleId:
+          type: ["integer", "null"]
+        technicianId:
+          type: ["integer", "null"]
+        scheduledAt:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, confirmed, completed, cancelled, no_show]
+        notes:
+          type: ["string", "null"]
     EstimateItem:
       type: object
       required: [id, type, description, quantity, unitPrice, total]

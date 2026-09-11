@@ -1,11 +1,13 @@
 import { createInsertSchema } from "drizzle-zod";
 import {
+  boolean,
   date,
   integer,
   numeric,
   pgTable,
   serial,
   text,
+  timestamp,
 } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
 
@@ -16,11 +18,22 @@ export const customersTable = pgTable("customers", {
   email: text("email"),
 });
 
+export const techniciansTable = pgTable("technicians", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  phone: text("phone"),
+  specialization: text("specialization"),
+  active: boolean("active").notNull().default(true),
+});
+
 export const vehiclesTable = pgTable("vehicles", {
   id: serial("id").primaryKey(),
   customerId: integer("customer_id")
     .notNull()
     .references(() => customersTable.id, { onDelete: "cascade" }),
+  technicianId: integer("technician_id").references(() => techniciansTable.id, {
+    onDelete: "set null",
+  }),
   make: text("make").notNull(),
   model: text("model").notNull(),
   year: integer("year").notNull(),
@@ -33,6 +46,8 @@ export const vehiclesTable = pgTable("vehicles", {
   estimatedCost: numeric("estimated_cost", { precision: 10, scale: 2 })
     .notNull()
     .default("0"),
+  nextServiceDate: date("next_service_date", { mode: "string" }),
+  nextServiceMileage: integer("next_service_mileage"),
 });
 
 export const serviceVisitsTable = pgTable("service_visits", {
@@ -40,13 +55,48 @@ export const serviceVisitsTable = pgTable("service_visits", {
   vehicleId: integer("vehicle_id")
     .notNull()
     .references(() => vehiclesTable.id, { onDelete: "cascade" }),
+  technicianId: integer("technician_id").references(() => techniciansTable.id, {
+    onDelete: "set null",
+  }),
   issue: text("issue").notNull(),
   status: text("status").notNull().default("in_service"),
   serviceDate: date("service_date", { mode: "string" }).notNull(),
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
 });
 
+export const serviceVisitItemsTable = pgTable("service_visit_items", {
+  id: serial("id").primaryKey(),
+  serviceVisitId: integer("service_visit_id")
+    .notNull()
+    .references(() => serviceVisitsTable.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  description: text("description").notNull(),
+  quantity: numeric("quantity", { precision: 10, scale: 2 }).notNull().default("1"),
+  unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull().default("0"),
+  total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
+});
+
+export const appointmentsTable = pgTable("appointments", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id")
+    .notNull()
+    .references(() => customersTable.id, { onDelete: "cascade" }),
+  vehicleId: integer("vehicle_id").references(() => vehiclesTable.id, {
+    onDelete: "set null",
+  }),
+  technicianId: integer("technician_id").references(() => techniciansTable.id, {
+    onDelete: "set null",
+  }),
+  scheduledAt: timestamp("scheduled_at", { mode: "string" }).notNull(),
+  reason: text("reason").notNull(),
+  status: text("status").notNull().default("scheduled"),
+  notes: text("notes"),
+});
+
 export const insertCustomerSchema = createInsertSchema(customersTable).omit({
+  id: true,
+});
+export const insertTechnicianSchema = createInsertSchema(techniciansTable).omit({
   id: true,
 });
 export const insertVehicleSchema = createInsertSchema(vehiclesTable).omit({
@@ -55,10 +105,22 @@ export const insertVehicleSchema = createInsertSchema(vehiclesTable).omit({
 export const insertServiceVisitSchema = createInsertSchema(
   serviceVisitsTable,
 ).omit({ id: true });
+export const insertServiceVisitItemSchema = createInsertSchema(
+  serviceVisitItemsTable,
+).omit({ id: true });
+export const insertAppointmentSchema = createInsertSchema(appointmentsTable).omit({
+  id: true,
+});
 
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type Customer = typeof customersTable.$inferSelect;
+export type InsertTechnician = z.infer<typeof insertTechnicianSchema>;
+export type Technician = typeof techniciansTable.$inferSelect;
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Vehicle = typeof vehiclesTable.$inferSelect;
 export type InsertServiceVisit = z.infer<typeof insertServiceVisitSchema>;
 export type ServiceVisit = typeof serviceVisitsTable.$inferSelect;
+export type InsertServiceVisitItem = z.infer<typeof insertServiceVisitItemSchema>;
+export type ServiceVisitItem = typeof serviceVisitItemsTable.$inferSelect;
+export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
+export type Appointment = typeof appointmentsTable.$inferSelect;
