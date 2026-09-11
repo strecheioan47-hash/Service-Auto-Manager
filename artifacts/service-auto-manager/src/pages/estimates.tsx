@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   ClipboardList,
+  Download,
   FilePlus2,
   FileText,
   Plus,
@@ -16,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import {
+  getEstimate,
   getGetEstimateQueryKey,
   getListEstimatesQueryKey,
   getListInvoicesQueryKey,
@@ -75,6 +77,95 @@ const dateLabel = (value: string | null | undefined) =>
   value
     ? new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
     : '—';
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const printStyles = `
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; color: #1f2430; margin: 0; padding: 32px 40px; font-size: 13px; line-height: 1.5; }
+  .doc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f2430; padding-bottom: 18px; margin-bottom: 24px; }
+  .doc-brand { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+  .doc-brand small { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; color: #6b7280; margin-top: 2px; text-transform: uppercase; }
+  .doc-title { text-align: right; }
+  .doc-title h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.02em; }
+  .doc-title span { display: block; font-size: 11px; color: #6b7280; }
+  .doc-meta { display: flex; gap: 32px; margin-bottom: 24px; }
+  .doc-meta div { flex: 1; }
+  .doc-meta h4 { margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; }
+  .doc-meta p { margin: 0; font-size: 13px; font-weight: 600; }
+  table.doc-items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  table.doc-items th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; border-bottom: 1px solid #d0d4dc; padding: 8px 6px; }
+  table.doc-items td { padding: 9px 6px; border-bottom: 1px solid #eceef2; font-size: 12.5px; }
+  table.doc-items td.num, table.doc-items th.num { text-align: right; }
+  .doc-totals { margin-left: auto; width: 260px; }
+  .doc-totals div { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+  .doc-totals .grand { border-top: 2px solid #1f2430; margin-top: 6px; padding-top: 10px; font-size: 15px; font-weight: 700; }
+  .doc-notes { margin-top: 24px; padding: 14px 16px; background: #f5f6f8; font-size: 12px; }
+  .doc-notes h4 { margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; }
+  .doc-footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid #eceef2; font-size: 10px; color: #9aa1ac; text-align: center; }
+  @page { size: A4; margin: 14mm 14mm; }
+  @media print { body { padding: 0; } }
+`;
+
+function openPrintWindow(title: string, bodyHtml: string) {
+  const win = window.open('', '_blank', 'width=860,height=1000');
+  if (!win) { window.alert('Permite ferestrele pop-up în browser ca să poți descărca sau tipări documentul.'); return; }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8" /><title>${escapeHtml(title)}</title><style>${printStyles}</style></head><body>${bodyHtml}</body></html>`);
+  win.document.close();
+  setTimeout(() => { win.focus(); win.print(); }, 300);
+}
+
+function estimateItemsRows(items: { description: string; type: string; quantity: number; unitPrice: number; total: number }[]) {
+  return items.map((item) => `<tr><td>${escapeHtml(item.description)}</td><td>${item.type === 'part' ? 'Piesă' : 'Manoperă'}</td><td class="num">${item.quantity}</td><td class="num">${money(item.unitPrice)}</td><td class="num">${money(item.total)}</td></tr>`).join('');
+}
+
+function estimateDocumentHtml(estimate: Estimate) {
+  return `
+    <div class="doc-head">
+      <div class="doc-brand">Service auto<small>Manager · Atelier Nord</small></div>
+      <div class="doc-title"><h1>Deviz DV-${String(estimate.id).padStart(4, '0')}</h1><span>Data: ${dateLabel(estimate.date)}</span></div>
+    </div>
+    <div class="doc-meta">
+      <div><h4>Client</h4><p>${escapeHtml(estimate.customerName)}</p></div>
+      <div><h4>Autovehicul</h4><p>${escapeHtml(estimate.vehicleLabel)} · ${escapeHtml(estimate.plate)}</p></div>
+      <div><h4>Lucrare</h4><p>${escapeHtml(estimate.issue)}</p></div>
+    </div>
+    <table class="doc-items"><thead><tr><th>Descriere</th><th>Tip</th><th class="num">Cant.</th><th class="num">Preț unitar</th><th class="num">Total</th></tr></thead><tbody>${estimateItemsRows(estimate.items)}</tbody></table>
+    <div class="doc-totals">
+      <div><span>Subtotal</span><strong>${money(estimate.subtotal)}</strong></div>
+      <div><span>TVA 19%</span><strong>${money(estimate.vat)}</strong></div>
+      <div class="grand"><span>Total</span><strong>${money(estimate.total)}</strong></div>
+    </div>
+    ${estimate.notes ? `<div class="doc-notes"><h4>Notițe</h4><p>${escapeHtml(estimate.notes)}</p></div>` : ''}
+    <div class="doc-footer">Document generat electronic · Service Auto Manager</div>
+  `;
+}
+
+function invoiceDocumentHtml(invoice: Invoice, items: EstimateItem[] | null) {
+  const rows = items && items.length
+    ? estimateItemsRows(items)
+    : `<tr><td colspan="5">${escapeHtml(invoice.vehicleLabel)}</td></tr>`;
+  return `
+    <div class="doc-head">
+      <div class="doc-brand">Service auto<small>Manager · Atelier Nord</small></div>
+      <div class="doc-title"><h1>Factură ${escapeHtml(invoice.invoiceNumber)}</h1><span>Emisă: ${dateLabel(invoice.issueDate)} · Scadentă: ${dateLabel(invoice.dueDate)}</span></div>
+    </div>
+    <div class="doc-meta">
+      <div><h4>Client</h4><p>${escapeHtml(invoice.customerName)}</p></div>
+      <div><h4>Autovehicul</h4><p>${escapeHtml(invoice.vehicleLabel)}</p></div>
+      <div><h4>Status</h4><p>${escapeHtml(invoiceStatusLabels[invoice.status] || invoice.status)}</p></div>
+    </div>
+    <table class="doc-items"><thead><tr><th>Descriere</th><th>Tip</th><th class="num">Cant.</th><th class="num">Preț unitar</th><th class="num">Total</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="doc-totals">
+      <div><span>Subtotal</span><strong>${money(invoice.subtotal)}</strong></div>
+      <div><span>TVA 19%</span><strong>${money(invoice.vat)}</strong></div>
+      <div class="grand"><span>Total de plată</span><strong>${money(invoice.total)}</strong></div>
+    </div>
+    <div class="doc-footer">Document generat electronic · Service Auto Manager</div>
+  `;
+}
 
 function BillingStatus({ status, invoice = false }: { status: string; invoice?: boolean }) {
   const labels = invoice ? invoiceStatusLabels : estimateStatusLabels;
@@ -337,6 +428,9 @@ function EstimateDrawer({
               <button className="button button-primary drawer-invoice-button" disabled={createInvoice.isPending || estimate.status === 'invoiced'} onClick={generateInvoice} data-testid="button-generate-invoice">
                 <ReceiptText size={16} />{createInvoice.isPending ? 'Se generează...' : estimate.status === 'invoiced' ? 'Factura a fost generată' : 'Generează factura'}
               </button>
+              <button type="button" className="button button-secondary drawer-print-button" onClick={() => openPrintWindow(`Deviz DV-${String(estimate.id).padStart(4, '0')}`, estimateDocumentHtml(estimate))} data-testid="button-print-estimate">
+                <Download size={16} />Descarcă / printează devizul
+              </button>
               {actionError && <p className="form-error">{actionError}</p>}
             </div>
           </div>
@@ -362,7 +456,7 @@ function EstimatesTable({ estimates, onOpen }: { estimates: Estimate[]; onOpen: 
               <td className="mono">{dateLabel(estimate.date)}</td>
               <td><BillingStatus status={estimate.status} /></td>
               <td><strong className="cost-cell">{money(estimate.total)}</strong></td>
-              <td><button className="table-action" onClick={() => onOpen(estimate.id)} title="Deschide devizul" data-testid={`button-view-estimate-${estimate.id}`}><ArrowRight size={16} /></button></td>
+              <td><div className="row-actions"><button className="table-action" onClick={() => openPrintWindow(`Deviz DV-${String(estimate.id).padStart(4, '0')}`, estimateDocumentHtml(estimate))} title="Descarcă / printează devizul" data-testid={`button-print-estimate-${estimate.id}`}><Download size={16} /></button><button className="table-action" onClick={() => onOpen(estimate.id)} title="Deschide devizul" data-testid={`button-view-estimate-${estimate.id}`}><ArrowRight size={16} /></button></div></td>
             </tr>
           ))}
         </tbody>
@@ -372,11 +466,23 @@ function EstimatesTable({ estimates, onOpen }: { estimates: Estimate[]; onOpen: 
 }
 
 function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
+  const [printingId, setPrintingId] = useState<number | null>(null);
+  const handlePrint = async (invoice: Invoice) => {
+    setPrintingId(invoice.id);
+    try {
+      const estimate = await getEstimate(invoice.estimateId);
+      openPrintWindow(invoice.invoiceNumber, invoiceDocumentHtml(invoice, estimate.items));
+    } catch {
+      openPrintWindow(invoice.invoiceNumber, invoiceDocumentHtml(invoice, null));
+    } finally {
+      setPrintingId(null);
+    }
+  };
   return (
     <div className="surface table-wrap">
       <table className="data-table invoices-table">
         <thead>
-          <tr><th>Factură</th><th>Client</th><th>Autovehicul</th><th>Status</th><th>Scadență</th><th>Total</th></tr>
+          <tr><th>Factură</th><th>Client</th><th>Autovehicul</th><th>Status</th><th>Scadență</th><th>Total</th><th /></tr>
         </thead>
         <tbody>
           {invoices.map((invoice) => (
@@ -387,6 +493,7 @@ function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
               <td><BillingStatus status={invoice.status} invoice /></td>
               <td className="mono">{dateLabel(invoice.dueDate)}</td>
               <td><strong className="cost-cell">{money(invoice.total)}</strong></td>
+              <td><button className="table-action" onClick={() => handlePrint(invoice)} disabled={printingId === invoice.id} title="Descarcă / printează factura" data-testid={`button-print-invoice-${invoice.id}`}><Download size={16} /></button></td>
             </tr>
           ))}
         </tbody>
