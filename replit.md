@@ -19,6 +19,7 @@ Aplicație pentru service-uri auto care centralizează clienții, autovehiculele
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Auth: Replit-managed Clerk for web sign-in, sign-up, sessions, and protected API access
 
 ## Where things live
 
@@ -32,6 +33,8 @@ Aplicație pentru service-uri auto care centralizează clienții, autovehiculele
 - OpenAPI este sursa unică pentru contractul API; hook-urile React sunt generate și folosite în interfață.
 - Datele de service sunt modelate separat de autovehicule pentru a păstra istoricul complet al intervențiilor.
 - Statusurile autovehiculelor sunt controlate prin enum-ul `in_service`, `ready`, `waiting_parts`, `completed`.
+- Pagina principală rămâne publică, iar zona de administrare și rutele API pentru datele atelierului cer o sesiune Clerk validă.
+- Autentificarea web folosește cookie-urile de sesiune Clerk; nu se adaugă token-uri Bearer în clientul web.
 
 ## Product
 
@@ -45,6 +48,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 - După orice schimbare în `lib/api-spec/openapi.yaml`, rulează codegen înainte de verificarea aplicațiilor.
 - Schema locală se aplică în baza de dezvoltare cu `pnpm --filter @workspace/db run push`.
+- Cheile Clerk sunt provisionate automat prin autentificarea gestionată de Replit și nu se cer manual utilizatorului.
 
 ## Pointers
 

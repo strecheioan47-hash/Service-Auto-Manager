@@ -20,8 +20,10 @@ import {
   UpdateVehicleResponse,
 } from "@workspace/api-zod";
 import { db, customersTable, serviceVisitsTable, vehiclesTable } from "@workspace/db";
+import { requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
+router.use(requireAuth);
 
 const asMoney = (value: string | number | null | undefined) => Number(value ?? 0);
 

@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ClerkProvider, Show, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
+import { shadcn } from '@clerk/themes';
+import { publishableKeyFromHost } from '@clerk/react/internal';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Bell, CalendarDays, CarFront, Check, ChevronDown,
   CircleDollarSign, ClipboardList, Clock3, CreditCard, Edit3, Gauge, LayoutDashboard,
   Menu, MoreHorizontal, Phone, Plus, Search, Settings2, Trash2, UserRound, UsersRound, Wrench, X
 } from 'lucide-react';
-import { Link, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
+import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
 import {
   getGetDashboardQueryKey, getGetVehicleQueryKey, getListCustomersQueryKey, getListServiceVisitsQueryKey,
   getListVehiclesQueryKey, useCreateCustomer, useCreateServiceVisit, useCreateVehicle, useDeleteVehicle,
@@ -21,6 +24,58 @@ import Estimates from '@/pages/estimates';
 import './index.css';
 
 const queryClient = new QueryClient();
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+
+if (!clerkPubKey) {
+  throw new Error('Lipsește cheia publică Clerk VITE_CLERK_PUBLISHABLE_KEY.');
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+  },
+  variables: {
+    colorPrimary: '#f07c22',
+    colorForeground: '#172235',
+    colorMutedForeground: '#667085',
+    colorDanger: '#bf3b31',
+    colorBackground: '#fffdf8',
+    colorInput: '#fffdf8',
+    colorInputForeground: '#172235',
+    colorNeutral: '#ded7ca',
+    fontFamily: 'DM Sans, sans-serif',
+    borderRadius: '0.5rem',
+  },
+  elements: {
+    rootBox: 'w-full flex justify-center',
+    cardBox: 'bg-[#fffdf8] rounded-2xl w-[440px] max-w-full overflow-hidden',
+    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    headerTitle: 'text-[#172235]',
+    headerSubtitle: 'text-[#667085]',
+    socialButtonsBlockButtonText: 'text-[#172235]',
+    formFieldLabel: 'text-[#172235]',
+    footerActionLink: 'text-[#c85c10]',
+    footerActionText: 'text-[#667085]',
+    dividerText: 'text-[#667085]',
+    formButtonPrimary: 'bg-[#f07c22] hover:bg-[#d96913] text-[#172235]',
+    formFieldInput: 'border-[#ded7ca] bg-[#fffdf8] text-[#172235]',
+    socialButtonsBlockButton: 'border-[#ded7ca] bg-[#fffdf8]',
+    dividerLine: 'bg-[#ded7ca]',
+    alert: 'border-[#f0c4a4] bg-[#fff4eb]',
+    alertText: 'text-[#8b3f15]',
+    otpCodeFieldInput: 'border-[#ded7ca] bg-[#fffdf8] text-[#172235]',
+  },
+};
 const statusLabels: Record<string, string> = {
   in_service: 'În lucru', ready: 'Gata de ridicare', waiting_parts: 'Așteaptă piese', completed: 'Finalizat'
 };
@@ -42,6 +97,15 @@ function IconMark() {
 function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user } = useUser();
+  const { signOut } = useClerk();
+  const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Administrator';
+  const initials = displayName
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
   const nav = [
     { href: '/', label: 'Panou de control', icon: LayoutDashboard },
     { href: '/vehicles', label: 'Autovehicule', icon: CarFront },
@@ -60,11 +124,11 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="sidebar-bottom">
         <div className="sidebar-rule" />
         <button className="nav-link muted-link" data-testid="button-settings"><Settings2 size={18} /><span>Setări atelier</span></button>
-        <div className="profile-mini"><div className="avatar avatar-amber">AM</div><div><strong>Andrei M.</strong><small>Administrator</small></div><MoreHorizontal size={17} /></div>
+         <div className="profile-mini"><div className="avatar avatar-amber">{initials}</div><div><strong>{displayName}</strong><small>Utilizator atelier</small></div><button className="profile-logout" type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} title="Ieșire din cont" data-testid="button-logout"><MoreHorizontal size={17} /></button></div>
       </div>
     </aside>
     <div className="main-column">
-      <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>Atelier Nord</span><span className="slash">/</span><strong>{location === '/' ? 'Panou de control' : location.startsWith('/vehicles') ? 'Autovehicule' : location.startsWith('/customers') ? 'Clienți' : location.startsWith('/estimates') ? 'Devize & facturi' : 'Istoric service'}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> Joi, 24 octombrie 2024</div><button className="icon-button" title="Notificări" data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">AM</div></div></header>
+       <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>Atelier Nord</span><span className="slash">/</span><strong>{location === '/user-portal' ? 'Panou de control' : location.startsWith('/vehicles') ? 'Autovehicule' : location.startsWith('/customers') ? 'Clienți' : location.startsWith('/estimates') ? 'Devize & facturi' : 'Istoric service'}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> Joi, 24 octombrie 2024</div><button className="icon-button" title="Notificări" data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">{initials}</div></div></header>
       <main className="page-wrap">{children}</main>
     </div>
   </div>;
@@ -205,9 +269,95 @@ function ServiceVisits() {
   return <div className="page-enter"><PageHeader eyebrow="REGISTRU / SERVICE" title="Istoric service" description="Fiecare lucrare, păstrată lângă povestea autovehiculului." action={<button className="button button-primary" onClick={() => setModal(true)} data-testid="button-add-visit"><Plus size={17} />Vizită nouă</button>} /><div className="toolbar surface"><div className="filter-wrap"><span>Arată:</span>{['all', 'in_service', 'ready', 'waiting_parts', 'completed'].map(s => <button key={s} className={`filter-button ${status === s ? 'active' : ''}`} onClick={() => setStatus(s)} data-testid={`filter-visit-${s}`}>{s === 'all' ? 'Toate vizitele' : statusLabels[s]}</button>)}</div><div className="registry-summary"><ClipboardList size={16} /><strong>{list.length}</strong> înregistrări</div></div>{query.isLoading ? <LoadingPanel rows={6} /> : query.isError ? <ErrorPanel onRetry={() => query.refetch()} /> : list.length === 0 ? <EmptyPanel title="Istoricul este gol" description="Înregistrează o vizită nouă pentru a păstra lucrările aproape." action={<button className="button button-primary" onClick={() => setModal(true)} data-testid="button-empty-add-visit"><Plus size={16} />Vizită nouă</button>} /> : <div className="surface table-wrap"><table className="data-table visits-table"><thead><tr><th>Data</th><th>Autovehicul</th><th>Client</th><th>Lucrare</th><th>Status</th><th>Total</th><th /></tr></thead><tbody>{list.map(v => <tr key={v.id} data-testid={`row-service-visit-${v.id}`}><td className="mono">{dateLabel(v.date)}</td><td><Link href={`/vehicles/${v.vehicleId}`} className="table-car-link" data-testid={`link-visit-vehicle-${v.id}`}><CarFront size={16} />{v.vehicleLabel}</Link></td><td>{v.customerName}</td><td className="issue-cell">{v.issue}</td><td><StatusBadge status={v.status} /></td><td><strong>{money(v.total)}</strong></td><td><Link href={`/vehicles/${v.vehicleId}`} className="table-action" data-testid={`button-open-visit-${v.id}`}><ArrowRight size={16} /></Link></td></tr>)}</tbody></table></div>}{modal && vehicles.data && <VisitForm vehicles={vehicles.data} onClose={() => setModal(false)} onSaved={() => setModal(false)} />}</div>;
 }
 
-function Router() {
-  const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><Shell><Switch><Route path="/" component={Dashboard} /><Route path="/vehicles" component={Vehicles} /><Route path="/vehicles/:id" component={VehicleDetail} /><Route path="/customers" component={Customers} /><Route path="/service-visits" component={ServiceVisits} /><Route path="/estimates" component={Estimates} /><Route component={NotFound} /></Switch></Shell></ErrorBoundary>;
+function stripBase(path: string) {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || '/'
+    : path;
 }
-function App() { return <QueryClientProvider client={queryClient}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter></QueryClientProvider>; }
+
+function PublicLanding() {
+  return <main className="auth-landing noise">
+    <section className="auth-landing-card">
+      <div className="auth-brand"><IconMark /><div><strong>service auto</strong><small>MANAGER</small></div></div>
+      <p className="eyebrow">ATELIER NORD / WORKSHOP 01</p>
+      <h1>Ține atelierul sub control.</h1>
+      <p className="auth-lead">Clienți, autovehicule, lucrări, devize și facturi — organizate într-un singur loc.</p>
+      <div className="auth-actions">
+        <Link href="/sign-in" className="button button-primary" data-testid="link-sign-in">Intră în cont <ArrowRight size={16} /></Link>
+        <Link href="/sign-up" className="button button-secondary" data-testid="link-sign-up">Creează cont</Link>
+      </div>
+      <div className="auth-feature-row"><span><Check size={14} /> Istoric service</span><span><Check size={14} /> Devize & facturi</span><span><Check size={14} /> Acces securizat</span></div>
+    </section>
+  </main>;
+}
+
+function SignInPage() {
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>service auto <small>MANAGER</small></span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
+}
+
+function SignUpPage() {
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>service auto <small>MANAGER</small></span></div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
+}
+
+function HomeRoute() {
+  return <><Show when="signed-in"><Redirect to="/user-portal" /></Show><Show when="signed-out"><PublicLanding /></Show></>;
+}
+
+function ClerkQueryClientCacheInvalidator() {
+  const { addListener } = useClerk();
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const unsubscribe = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+        queryClient.clear();
+      }
+      prevUserIdRef.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener]);
+
+  return null;
+}
+
+function AuthenticatedRouter() {
+  const [location] = useLocation();
+  const { isLoaded, isSignedIn } = useUser();
+  if (!isLoaded) return <div className="auth-loading">Se verifică sesiunea...</div>;
+  if (!isSignedIn) return <Redirect to="/" />;
+  return <ErrorBoundary resetKey={location}><Shell><Switch><Route path="/user-portal" component={Dashboard} /><Route path="/vehicles" component={Vehicles} /><Route path="/vehicles/:id" component={VehicleDetail} /><Route path="/customers" component={Customers} /><Route path="/service-visits" component={ServiceVisits} /><Route path="/estimates" component={Estimates} /><Route component={NotFound} /></Switch></Shell></ErrorBoundary>;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+
+  return <ClerkProvider
+    publishableKey={clerkPubKey}
+    proxyUrl={clerkProxyUrl}
+    appearance={clerkAppearance}
+    signInUrl={`${basePath}/sign-in`}
+    signUpUrl={`${basePath}/sign-up`}
+    localization={{
+      signIn: { start: { title: 'Intră în cont', subtitle: 'Accesează spațiul de lucru al atelierului.' } },
+      signUp: { start: { title: 'Creează contul atelierului', subtitle: 'Configurează accesul pentru echipa ta.' } },
+    }}
+    routerPush={(to) => setLocation(stripBase(to))}
+    routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+  >
+    <QueryClientProvider client={queryClient}>
+      <ClerkQueryClientCacheInvalidator />
+      <Switch>
+        <Route path="/" component={HomeRoute} />
+        <Route path="/sign-in/*?" component={SignInPage} />
+        <Route path="/sign-up/*?" component={SignUpPage} />
+        <Route component={AuthenticatedRouter} />
+      </Switch>
+    </QueryClientProvider>
+  </ClerkProvider>;
+}
+
+function App() {
+  return <WouterRouter base={basePath}><ClerkProviderWithRoutes /></WouterRouter>;
+}
 export default App;

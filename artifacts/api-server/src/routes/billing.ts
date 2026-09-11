@@ -21,8 +21,10 @@ import {
   invoicesTable,
   vehiclesTable,
 } from "@workspace/db";
+import { requireAuth } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
+router.use(requireAuth);
 const asMoney = (value: string | number | null | undefined) => Number(value ?? 0);
 
 const estimateBaseSelect = {
