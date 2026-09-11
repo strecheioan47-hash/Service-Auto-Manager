@@ -472,3 +472,8 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .auth-page-brand span { font: 600 13px var(--font-mono); text-transform: lowercase; }
 .auth-page-brand small { color: hsl(var(--muted-foreground)); }
 .auth-loading { min-height: 100dvh; display: grid; place-items: center; background: hsl(var(--background)); color: hsl(var(--muted-foreground)); font: 12px var(--font-mono); }
+.profile-trigger { min-width: 0; flex: 1; display: flex; align-items: center; gap: 9px; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.profile-trigger:hover strong, .profile-trigger:focus-visible strong { color: hsl(var(--primary)); }
+.profile-trigger:focus-visible, .profile-logout:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
+.profile-logout { display: inline-grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border: 0; border-radius: 6px; padding: 0; background: transparent; color: hsl(var(--sidebar-foreground) / .42); cursor: pointer; }
+.profile-logout:hover { color: hsl(var(--sidebar-foreground)); background: hsl(var(--sidebar-accent)); }

@@ -98,7 +98,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user } = useUser();
-  const { signOut } = useClerk();
+  const { openUserProfile, signOut } = useClerk();
   const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || 'Administrator';
   const initials = displayName
     .split(/\s+/)
@@ -124,7 +124,13 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="sidebar-bottom">
         <div className="sidebar-rule" />
         <button className="nav-link muted-link" data-testid="button-settings"><Settings2 size={18} /><span>Setări atelier</span></button>
-         <div className="profile-mini"><div className="avatar avatar-amber">{initials}</div><div><strong>{displayName}</strong><small>Utilizator atelier</small></div><button className="profile-logout" type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} title="Ieșire din cont" data-testid="button-logout"><MoreHorizontal size={17} /></button></div>
+         <div className="profile-mini">
+           <button className="profile-trigger" type="button" onClick={() => openUserProfile()} data-testid="button-account-profile" aria-label="Deschide contul">
+             <span className="avatar avatar-amber">{initials}</span>
+             <span><strong>{displayName}</strong><small>Cont atelier</small></span>
+           </button>
+           <button className="profile-logout" type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} title="Ieșire din cont" aria-label="Ieșire din cont" data-testid="button-logout"><MoreHorizontal size={17} /></button>
+         </div>
       </div>
     </aside>
     <div className="main-column">
