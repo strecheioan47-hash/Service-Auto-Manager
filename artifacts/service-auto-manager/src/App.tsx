@@ -21,6 +21,7 @@ import type {
 import { ErrorBoundary } from '@/components/error-boundary';
 import NotFound from '@/pages/not-found';
 import Estimates from '@/pages/estimates';
+import { getVehicleModels, vehicleMakes } from '@/data/vehicle-catalog';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -167,6 +168,33 @@ function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
 function SelectInput(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`text-input select-input ${props.className || ''}`} />;
 }
+function AutocompleteInput({ value, onChange, options, placeholder, testId }: { value: string; onChange: (value: string) => void; options: string[]; placeholder?: string; testId?: string }) {
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const filtered = useMemo(() => {
+    const q = value.trim().toLowerCase();
+    const list = q ? options.filter(o => o.toLowerCase().includes(q)) : options;
+    return list.slice(0, 200);
+  }, [value, options]);
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => { if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
+  const pick = (opt: string) => { onChange(opt); setOpen(false); };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open || filtered.length === 0) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setHighlight(h => Math.min(h + 1, filtered.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setHighlight(h => Math.max(h - 1, 0)); }
+    else if (e.key === 'Enter') { if (filtered[highlight]) { e.preventDefault(); pick(filtered[highlight]); } }
+    else if (e.key === 'Escape') { setOpen(false); }
+  };
+  return <div className="autocomplete" ref={containerRef}>
+    <TextInput value={value} onChange={e => { onChange(e.target.value); setOpen(true); setHighlight(0); }} onFocus={() => setOpen(true)} onKeyDown={onKeyDown} placeholder={placeholder} autoComplete="off" data-testid={testId} />
+    {open && filtered.length > 0 && <ul className="autocomplete-list" role="listbox">{filtered.map((opt, i) => <li key={opt} role="option" aria-selected={i === highlight} className={`autocomplete-option ${i === highlight ? 'active' : ''}`} onMouseDown={e => { e.preventDefault(); pick(opt); }} onMouseEnter={() => setHighlight(i)}>{opt}</li>)}</ul>}
+  </div>;
+}
 
 function VehicleForm({ vehicle, customers, onClose, onSaved }: { vehicle?: Vehicle; customers: Customer[]; onClose: () => void; onSaved: () => void }) {
   const create = useCreateVehicle(); const update = useUpdateVehicle();
@@ -188,8 +216,8 @@ function VehicleForm({ vehicle, customers, onClose, onSaved }: { vehicle?: Vehic
   return <Modal eyebrow={vehicle ? 'ACTUALIZARE FIȘĂ' : 'REGISTRU AUTO'} title={vehicle ? 'Editează autovehicul' : 'Adaugă autovehicul'} onClose={onClose}>
     <form onSubmit={submit}><div className="form-grid">
       <Field label="Client *"><SelectInput value={form.customerId} onChange={e => set('customerId', e.target.value)} data-testid="select-vehicle-customer"><option value={0}>Selectează clientul</option>{customers.map(c => <option value={c.id} key={c.id}>{c.name}</option>)}</SelectInput></Field>
-      <Field label="Marcă *"><TextInput value={form.make} onChange={e => set('make', e.target.value)} placeholder="ex. Volkswagen" data-testid="input-vehicle-make" /></Field>
-      <Field label="Model *"><TextInput value={form.model} onChange={e => set('model', e.target.value)} placeholder="ex. Golf" data-testid="input-vehicle-model" /></Field>
+      <Field label="Marcă *"><AutocompleteInput value={form.make} onChange={v => set('make', v)} options={vehicleMakes} placeholder="ex. Volkswagen" testId="input-vehicle-make" /></Field>
+      <Field label="Model *"><AutocompleteInput value={form.model} onChange={v => set('model', v)} options={getVehicleModels(form.make)} placeholder="ex. Golf" testId="input-vehicle-model" /></Field>
       <Field label="An fabricație"><TextInput type="number" value={form.year} onChange={e => set('year', e.target.value)} data-testid="input-vehicle-year" /></Field>
       <Field label="Număr înmatriculare *"><TextInput value={form.plate} onChange={e => set('plate', e.target.value.toUpperCase())} placeholder="B 42 SAM" data-testid="input-vehicle-plate" /></Field>
       <Field label="VIN *"><TextInput value={form.vin} onChange={e => set('vin', e.target.value.toUpperCase())} placeholder="17 caractere" data-testid="input-vehicle-vin" /></Field>
