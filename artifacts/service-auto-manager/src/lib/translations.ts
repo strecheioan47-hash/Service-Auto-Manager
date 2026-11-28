@@ -499,6 +499,10 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
     // Status labels & line-item placeholders
+    "Descarcă istoric și poze": "Download history & photos",
+    "Se pregătește arhiva cu istoricul și pozele…": "Preparing the archive with history and photos…",
+    "Istoricul nu a putut fi descărcat. Încearcă din nou.": "The history could not be downloaded. Please try again.",
+    // Status labels & line-item placeholders
     "POZE": "PHOTOS",
     "Poze cu mașina": "Photos of the car",
     "Nicio poză încă. Fă poze la primire (caroserie, kilometraj, nivel combustibil) sau cu problema și reparația.": "No photos yet. Take photos at drop-off (bodywork, odometer, fuel level) or of the problem and the repair.",
@@ -1150,6 +1154,10 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "Descarcă istoric și poze": "Scarica storico e foto",
+    "Se pregătește arhiva cu istoricul și pozele…": "Preparazione dell’archivio con storico e foto…",
+    "Istoricul nu a putut fi descărcat. Încearcă din nou.": "Impossibile scaricare lo storico. Riprova.",
     // Status labels & line-item placeholders
     "POZE": "FOTO",
     "Poze cu mașina": "Foto dell’auto",

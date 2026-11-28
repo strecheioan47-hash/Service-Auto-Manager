@@ -10,6 +10,7 @@ import teamRouter from "./team";
 import inventoryRouter from "./inventory";
 import portalRouter from "./portal";
 import systemRouter from "./system";
+import exportsRouter from "./exports";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(reportsRouter);
 router.use(settingsRouter);
 router.use(inventoryRouter);
 router.use(systemRouter);
+router.use(exportsRouter);
 
 export default router;
