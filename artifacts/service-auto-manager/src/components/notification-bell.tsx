@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { AlertTriangle, Bell, CalendarClock, CarFront, CheckCheck, FileText, Package, Wrench } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarClock, CarFront, CheckCheck, FileText, FileWarning, Package, Wrench } from 'lucide-react';
 import { getListNotificationsQueryKey, useListNotifications, type Notification } from '@workspace/api-client-react';
 import { useSettings } from '@/lib/settings';
 
@@ -35,6 +35,7 @@ const KIND_ICON: Record<Notification['kind'], typeof Bell> = {
   estimate_pending: FileText,
   low_stock: Package,
   service_due: Wrench,
+  document_expiring: FileWarning,
 };
 
 export function NotificationBell() {

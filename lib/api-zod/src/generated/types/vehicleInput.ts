@@ -26,4 +26,10 @@ export interface VehicleInput {
   nextServiceDate?: string | null;
   /** @nullable */
   nextServiceMileage?: number | null;
+  /** @nullable */
+  itpExpiry?: string | null;
+  /** @nullable */
+  rcaExpiry?: string | null;
+  /** @nullable */
+  vignetteExpiry?: string | null;
 }

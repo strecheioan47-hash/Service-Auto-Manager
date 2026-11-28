@@ -40,7 +40,8 @@ type Notification = {
     | "waiting_parts"
     | "estimate_pending"
     | "low_stock"
-    | "service_due";
+    | "service_due"
+    | "document_expiring";
   severity: "info" | "warning";
   title: string;
   detail: string;
@@ -129,6 +130,47 @@ router.get("/notifications", async (req, res): Promise<void> => {
           severity: "warning",
           title: "Așteaptă piese",
           detail: `${label} · ${v.customerName}`,
+          href: `/vehicles/${v.id}`,
+        });
+      }
+    }
+
+    // Car documents (ITP, RCA, vignette) expired or expiring within the reminder window.
+    const settings = await getWorkshopSettings(wid);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const withDocs = await db
+      .select({
+        id: vehiclesTable.id,
+        make: vehiclesTable.make,
+        model: vehiclesTable.model,
+        plate: vehiclesTable.plate,
+        customerName: customersTable.name,
+        itpExpiry: vehiclesTable.itpExpiry,
+        rcaExpiry: vehiclesTable.rcaExpiry,
+        vignetteExpiry: vehiclesTable.vignetteExpiry,
+      })
+      .from(vehiclesTable)
+      .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
+      .where(eq(vehiclesTable.workshopId, wid));
+    const docs = [
+      ["itpExpiry", "ITP expirat", "ITP expiră în curând"],
+      ["rcaExpiry", "RCA expirat", "RCA expiră în curând"],
+      ["vignetteExpiry", "Rovinieta expirată", "Rovinieta expiră în curând"],
+    ] as const;
+    for (const v of withDocs) {
+      for (const [field, expiredTitle, soonTitle] of docs) {
+        const value = v[field];
+        if (!value) continue;
+        const days = Math.round((new Date(`${value}T00:00:00`).getTime() - today.getTime()) / DAY_MS);
+        if (days > settings.reminderDays) continue;
+        const when = days < 0 ? `a expirat pe ${new Date(value).toLocaleDateString("ro-RO")}` : days === 0 ? "expiră azi" : `expiră în ${days} ${days === 1 ? "zi" : "zile"}`;
+        items.push({
+          id: `document-${field}-${v.id}-${value}`,
+          kind: "document_expiring",
+          severity: days <= 7 ? "warning" : "info",
+          title: days < 0 ? expiredTitle : soonTitle,
+          detail: `${v.make} ${v.model} (${v.plate}) · ${v.customerName} · ${when}`,
           href: `/vehicles/${v.id}`,
         });
       }

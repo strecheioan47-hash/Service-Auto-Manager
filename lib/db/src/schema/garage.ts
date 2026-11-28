@@ -62,6 +62,10 @@ export const vehiclesTable = pgTable("vehicles", {
     .default("0"),
   nextServiceDate: date("next_service_date", { mode: "string" }),
   nextServiceMileage: integer("next_service_mileage"),
+  // Expiry dates of the car's documents, for reminders (Romania: ITP, RCA, rovinietă).
+  itpExpiry: date("itp_expiry", { mode: "string" }),
+  rcaExpiry: date("rca_expiry", { mode: "string" }),
+  vignetteExpiry: date("vignette_expiry", { mode: "string" }),
 }, (t) => [index("vehicles_workshop_id_idx").on(t.workshopId)]);
 
 export type ChecklistItem = { key: string; checked: boolean };

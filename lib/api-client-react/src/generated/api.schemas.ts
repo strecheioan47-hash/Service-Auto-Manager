@@ -183,6 +183,12 @@ export interface Vehicle {
   nextServiceDate: string | null;
   /** @nullable */
   nextServiceMileage: number | null;
+  /** @nullable */
+  itpExpiry: string | null;
+  /** @nullable */
+  rcaExpiry: string | null;
+  /** @nullable */
+  vignetteExpiry: string | null;
 }
 
 export type VehicleInputStatus = typeof VehicleInputStatus[keyof typeof VehicleInputStatus];
@@ -218,6 +224,12 @@ export interface VehicleInput {
   nextServiceDate?: string | null;
   /** @nullable */
   nextServiceMileage?: number | null;
+  /** @nullable */
+  itpExpiry?: string | null;
+  /** @nullable */
+  rcaExpiry?: string | null;
+  /** @nullable */
+  vignetteExpiry?: string | null;
 }
 
 export type VehicleUpdateStatus = typeof VehicleUpdateStatus[keyof typeof VehicleUpdateStatus];
@@ -253,6 +265,12 @@ export interface VehicleUpdate {
   nextServiceDate?: string | null;
   /** @nullable */
   nextServiceMileage?: number | null;
+  /** @nullable */
+  itpExpiry?: string | null;
+  /** @nullable */
+  rcaExpiry?: string | null;
+  /** @nullable */
+  vignetteExpiry?: string | null;
 }
 
 export type ServiceVisitInputStatus = typeof ServiceVisitInputStatus[keyof typeof ServiceVisitInputStatus];
@@ -968,6 +986,7 @@ export const NotificationKind = {
   estimate_pending: 'estimate_pending',
   low_stock: 'low_stock',
   service_due: 'service_due',
+  document_expiring: 'document_expiring',
 } as const;
 
 export type NotificationSeverity = typeof NotificationSeverity[keyof typeof NotificationSeverity];

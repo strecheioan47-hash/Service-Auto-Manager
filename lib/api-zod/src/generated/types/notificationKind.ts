@@ -17,4 +17,5 @@ export const NotificationKind = {
   estimate_pending: 'estimate_pending',
   low_stock: 'low_stock',
   service_due: 'service_due',
+  document_expiring: 'document_expiring',
 } as const;

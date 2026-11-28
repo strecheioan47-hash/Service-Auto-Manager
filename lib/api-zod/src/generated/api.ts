@@ -104,7 +104,10 @@ export const ListVehiclesResponseItem = zod.object({
   "lastVisit": zod.string().nullable(),
   "estimatedCost": zod.number(),
   "nextServiceDate": zod.string().nullable(),
-  "nextServiceMileage": zod.number().int().nullable()
+  "nextServiceMileage": zod.number().int().nullable(),
+  "itpExpiry": zod.string().nullable(),
+  "rcaExpiry": zod.string().nullable(),
+  "vignetteExpiry": zod.string().nullable()
 })
 export const ListVehiclesResponse = zod.array(ListVehiclesResponseItem)
 
@@ -126,7 +129,10 @@ export const CreateVehicleBody = zod.object({
   "issue": zod.string().nullish(),
   "estimatedCost": zod.number().optional(),
   "nextServiceDate": zod.string().nullish(),
-  "nextServiceMileage": zod.number().int().nullish()
+  "nextServiceMileage": zod.number().int().nullish(),
+  "itpExpiry": zod.string().nullish(),
+  "rcaExpiry": zod.string().nullish(),
+  "vignetteExpiry": zod.string().nullish()
 })
 
 export const CreateVehicleResponse = zod.object({
@@ -147,7 +153,10 @@ export const CreateVehicleResponse = zod.object({
   "lastVisit": zod.string().nullable(),
   "estimatedCost": zod.number(),
   "nextServiceDate": zod.string().nullable(),
-  "nextServiceMileage": zod.number().int().nullable()
+  "nextServiceMileage": zod.number().int().nullable(),
+  "itpExpiry": zod.string().nullable(),
+  "rcaExpiry": zod.string().nullable(),
+  "vignetteExpiry": zod.string().nullable()
 })
 
 
@@ -176,7 +185,10 @@ export const GetVehicleResponse = zod.object({
   "lastVisit": zod.string().nullable(),
   "estimatedCost": zod.number(),
   "nextServiceDate": zod.string().nullable(),
-  "nextServiceMileage": zod.number().int().nullable()
+  "nextServiceMileage": zod.number().int().nullable(),
+  "itpExpiry": zod.string().nullable(),
+  "rcaExpiry": zod.string().nullable(),
+  "vignetteExpiry": zod.string().nullable()
 })
 
 
@@ -201,7 +213,10 @@ export const UpdateVehicleBody = zod.object({
   "issue": zod.string().nullish(),
   "estimatedCost": zod.number().optional(),
   "nextServiceDate": zod.string().nullish(),
-  "nextServiceMileage": zod.number().int().nullish()
+  "nextServiceMileage": zod.number().int().nullish(),
+  "itpExpiry": zod.string().nullish(),
+  "rcaExpiry": zod.string().nullish(),
+  "vignetteExpiry": zod.string().nullish()
 })
 
 export const UpdateVehicleResponse = zod.object({
@@ -222,7 +237,10 @@ export const UpdateVehicleResponse = zod.object({
   "lastVisit": zod.string().nullable(),
   "estimatedCost": zod.number(),
   "nextServiceDate": zod.string().nullable(),
-  "nextServiceMileage": zod.number().int().nullable()
+  "nextServiceMileage": zod.number().int().nullable(),
+  "itpExpiry": zod.string().nullable(),
+  "rcaExpiry": zod.string().nullable(),
+  "vignetteExpiry": zod.string().nullable()
 })
 
 
@@ -1291,7 +1309,7 @@ export const SendRemindersResponse = zod.object({
  */
 export const ListNotificationsResponseItem = zod.object({
   "id": zod.string(),
-  "kind": zod.enum(['appointment_today', 'vehicle_ready', 'awaiting_approval', 'waiting_parts', 'estimate_pending', 'low_stock', 'service_due']),
+  "kind": zod.enum(['appointment_today', 'vehicle_ready', 'awaiting_approval', 'waiting_parts', 'estimate_pending', 'low_stock', 'service_due', 'document_expiring']),
   "severity": zod.enum(['info', 'warning']),
   "title": zod.string(),
   "detail": zod.string(),

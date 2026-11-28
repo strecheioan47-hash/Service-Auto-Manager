@@ -685,3 +685,14 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .logo-preview { width: 64px; height: 64px; display: grid; place-items: center; border: 1px dashed hsl(var(--border)); background: hsl(var(--muted) / .4); color: hsl(var(--muted-foreground)); overflow: hidden; }
 .logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .logo-picker label.button { cursor: pointer; }
+
+/* Vehicle documents (ITP / RCA / vignette) */
+.form-section-title { grid-column: 1 / -1; margin: 10px 0 -2px; padding-top: 14px; border-top: 1px solid hsl(var(--border)); font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: hsl(var(--muted-foreground)); }
+
+.docs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 22px 20px; }
+.doc-tile { display: flex; flex-direction: column; gap: 6px; padding: 13px 14px; border: 1px solid hsl(var(--border)); background: hsl(var(--muted) / .35); }
+.doc-tile .doc-name { font: 600 10px var(--font-mono); letter-spacing: .08em; color: hsl(var(--muted-foreground)); }
+.doc-tile strong { font-size: 15px; }
+.doc-tile .status-badge { align-self: flex-start; }
+.status-amber .status-dot { background: hsl(38 85% 48%); }
+@media (max-width: 640px) { .docs-grid { grid-template-columns: 1fr; } }

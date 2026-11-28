@@ -78,6 +78,9 @@ const vehicleSelect = {
   estimatedCost: vehiclesTable.estimatedCost,
   nextServiceDate: vehiclesTable.nextServiceDate,
   nextServiceMileage: vehiclesTable.nextServiceMileage,
+  itpExpiry: vehiclesTable.itpExpiry,
+  rcaExpiry: vehiclesTable.rcaExpiry,
+  vignetteExpiry: vehiclesTable.vignetteExpiry,
 };
 
 const visitSelect = {
