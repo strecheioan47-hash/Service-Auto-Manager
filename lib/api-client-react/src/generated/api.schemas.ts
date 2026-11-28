@@ -545,6 +545,19 @@ export interface Invoice {
   total: number;
 }
 
+export type InvoiceUpdateStatus = typeof InvoiceUpdateStatus[keyof typeof InvoiceUpdateStatus];
+
+
+export const InvoiceUpdateStatus = {
+  draft: 'draft',
+  issued: 'issued',
+  paid: 'paid',
+} as const;
+
+export interface InvoiceUpdate {
+  status: InvoiceUpdateStatus;
+}
+
 export interface MonthlyRevenuePoint {
   month: string;
   total: number;

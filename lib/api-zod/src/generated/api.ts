@@ -792,6 +792,32 @@ export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)
 
 
 /**
+ * @summary Change an invoice status (draft / issued / paid)
+ */
+export const UpdateInvoiceParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const UpdateInvoiceBody = zod.object({
+  "status": zod.enum(['draft', 'issued', 'paid'])
+})
+
+export const UpdateInvoiceResponse = zod.object({
+  "id": zod.number().int(),
+  "estimateId": zod.number().int(),
+  "invoiceNumber": zod.string(),
+  "vehicleLabel": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['draft', 'issued', 'paid']),
+  "issueDate": zod.string(),
+  "dueDate": zod.string(),
+  "subtotal": zod.number(),
+  "vat": zod.number(),
+  "total": zod.number()
+})
+
+
+/**
  * @summary Get workshop performance overview
  */
 export const GetReportsOverviewResponse = zod.object({

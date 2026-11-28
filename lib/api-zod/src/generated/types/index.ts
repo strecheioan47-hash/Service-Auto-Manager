@@ -36,6 +36,8 @@ export * from './estimateUpdateStatus';
 export * from './healthStatus';
 export * from './invoice';
 export * from './invoiceStatus';
+export * from './invoiceUpdate';
+export * from './invoiceUpdateStatus';
 export * from './listVehiclesParams';
 export * from './listVehiclesStatus';
 export * from './me';

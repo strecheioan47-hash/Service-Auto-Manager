@@ -9,6 +9,9 @@ import {
   GetEstimateResponse,
   ListEstimatesResponse,
   ListInvoicesResponse,
+  UpdateInvoiceBody,
+  UpdateInvoiceParams,
+  UpdateInvoiceResponse,
   UpdateEstimateBody,
   UpdateEstimateParams,
   UpdateEstimateResponse,
@@ -275,6 +278,47 @@ router.post("/estimates/:id/invoice", async (req, res): Promise<void> => {
     .where(eq(invoicesTable.id, invoice.id));
   res.status(201).json(
     CreateInvoiceFromEstimateResponse.parse({
+      ...record,
+      subtotal: asMoney(record?.subtotal),
+      vat: asMoney(record?.vat),
+      total: asMoney(record?.total),
+    }),
+  );
+});
+
+const invoiceStatusLabels: Record<string, string> = { draft: "ciornă", issued: "emisă", paid: "achitată" };
+
+router.patch("/invoices/:id", async (req, res): Promise<void> => {
+  const params = UpdateInvoiceParams.safeParse(req.params);
+  const body = UpdateInvoiceBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: (params.error ?? body.error)?.message });
+    return;
+  }
+  const [updated] = await db
+    .update(invoicesTable)
+    .set({ status: body.data.status })
+    .where(eq(invoicesTable.id, params.data.id))
+    .returning();
+  if (!updated) {
+    res.status(404).json({ error: "Invoice not found" });
+    return;
+  }
+  await logActivity(req, {
+    action: "updated",
+    entityType: "invoice",
+    entityId: updated.id,
+    description: `A marcat factura ${updated.invoiceNumber} ca ${invoiceStatusLabels[updated.status] ?? updated.status}`,
+  });
+  const [record] = await db
+    .select(invoiceSelect)
+    .from(invoicesTable)
+    .innerJoin(estimatesTable, eq(invoicesTable.estimateId, estimatesTable.id))
+    .innerJoin(vehiclesTable, eq(estimatesTable.vehicleId, vehiclesTable.id))
+    .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
+    .where(eq(invoicesTable.id, updated.id));
+  res.json(
+    UpdateInvoiceResponse.parse({
       ...record,
       subtotal: asMoney(record?.subtotal),
       vat: asMoney(record?.vat),

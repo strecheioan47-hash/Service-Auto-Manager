@@ -587,3 +587,8 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .backup-body p { margin: 0 0 14px; color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.55; }
 .backup-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .backup-error { color: hsl(var(--destructive)); font-size: 11px; font-weight: 600; }
+
+/* Invoice status: badge plus a compact dropdown to change it */
+.invoice-status-menu { height: auto; min-height: 34px; gap: 6px; padding: 3px 6px 3px 4px; border-color: transparent; background: transparent; }
+.invoice-status-menu:hover, .invoice-status-menu:focus-within { border-color: hsl(var(--border)); background: hsl(var(--card)); }
+.invoice-status-menu select { width: 18px; padding: 0; color: hsl(var(--muted-foreground)); }

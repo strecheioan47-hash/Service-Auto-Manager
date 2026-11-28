@@ -31,7 +31,8 @@ import {
   useListEstimates,
   useListInvoices,
   useListVehicles,
-  useUpdateEstimate
+  useUpdateEstimate,
+  useUpdateInvoice
 } from '@workspace/api-client-react';
 import type {
   Estimate,
@@ -595,6 +596,13 @@ function EstimatesTable({ estimates, onOpen }: { estimates: Estimate[]; onOpen: 
 function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
   const { t, formatMoney, formatDate, workshop } = useSettings();
   const [printingId, setPrintingId] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+  const updateInvoice = useUpdateInvoice();
+  const changeStatus = (invoice: Invoice, status: Invoice['status']) =>
+    updateInvoice.mutate(
+      { id: invoice.id, data: { status } },
+      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListInvoicesQueryKey() }) },
+    );
   const handlePrint = async (invoice: Invoice) => {
     setPrintingId(invoice.id);
     const alertMessage = t('Permite ferestrele pop-up în browser ca să poți descărca sau tipări documentul.');
@@ -619,7 +627,23 @@ function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
               <td><div className="table-document"><span className="document-icon invoice-document"><ReceiptText size={15} /></span><span><strong data-testid={`text-invoice-number-${invoice.id}`}>{invoice.invoiceNumber}</strong><small>{t('Emisă')} {formatDate(invoice.issueDate)}</small></span></div></td>
               <td><strong>{invoice.customerName}</strong></td>
               <td><div className="table-car-link" data-testid={`text-invoice-vehicle-${invoice.id}`}><CarFront size={15} />{invoice.vehicleLabel}</div></td>
-              <td><BillingStatus status={invoice.status} invoice /></td>
+              <td>
+                <div className="status-menu invoice-status-menu">
+                  <BillingStatus status={invoice.status} invoice />
+                  <select
+                    value={invoice.status}
+                    onChange={(event) => changeStatus(invoice, event.target.value as Invoice['status'])}
+                    disabled={updateInvoice.isPending}
+                    aria-label={t('Schimbă statusul')}
+                    title={t('Schimbă statusul')}
+                    data-testid={`select-invoice-status-${invoice.id}`}
+                  >
+                    <option value="draft">{t('Ciornă')}</option>
+                    <option value="issued">{t('Emisă')}</option>
+                    <option value="paid">{t('Achitată')}</option>
+                  </select>
+                </div>
+              </td>
               <td className="mono">{formatDate(invoice.dueDate)}</td>
               <td><strong className="cost-cell">{formatMoney(invoice.total)}</strong></td>
               <td><button className="table-action" onClick={() => handlePrint(invoice)} disabled={printingId === invoice.id} title={t('Descarcă / printează factura')} data-testid={`button-print-invoice-${invoice.id}`}><Download size={16} /></button></td>

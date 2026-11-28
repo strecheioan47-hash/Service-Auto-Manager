@@ -504,6 +504,28 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Invoice"
+  /invoices/{id}:
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Change an invoice status (draft / issued / paid)
+      parameters:
+        - $ref: "#/components/parameters/EstimateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceUpdate"
+      responses:
+        "200":
+          description: Updated invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "404":
+          description: Invoice not found
   /reports/overview:
     get:
       operationId: getReportsOverview
@@ -1437,6 +1459,13 @@ components:
           type: number
         total:
           type: number
+    InvoiceUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [draft, issued, paid]
     MonthlyRevenuePoint:
       type: object
       required: [month, total]
