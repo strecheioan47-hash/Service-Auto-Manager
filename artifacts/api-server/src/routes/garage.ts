@@ -10,6 +10,10 @@ import {
   CreateServiceVisitResponse,
   CreateVehicleBody,
   CreateVehicleResponse,
+  DeleteCustomerParams,
+  UpdateCustomerBody,
+  UpdateCustomerParams,
+  UpdateCustomerResponse,
   DeleteVehicleParams,
   GetCustomerShareLinkParams,
   GetCustomerShareLinkResponse,
@@ -447,6 +451,57 @@ router.post("/customers", requirePermission("customers"), async (req, res): Prom
     description: `A adăugat clientul ${customer.name}`,
   });
   res.status(201).json(CreateCustomerResponse.parse({ ...customer, vehicleCount: 0 }));
+});
+
+router.patch("/customers/:id", requirePermission("customers"), async (req, res): Promise<void> => {
+  const params = UpdateCustomerParams.safeParse(req.params);
+  const body = UpdateCustomerBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: (params.error ?? body.error)?.message });
+    return;
+  }
+  const [customer] = await db
+    .update(customersTable)
+    .set({ name: body.data.name, phone: body.data.phone, email: body.data.email ?? null })
+    .where(eq(customersTable.id, params.data.id))
+    .returning();
+  if (!customer) {
+    res.status(404).json({ error: "Customer not found" });
+    return;
+  }
+  const [{ vehicleCount }] = await db
+    .select({ vehicleCount: sql<number>`count(*)::int` })
+    .from(vehiclesTable)
+    .where(eq(vehiclesTable.customerId, customer.id));
+  await logActivity(req, {
+    action: "updated",
+    entityType: "customer",
+    entityId: customer.id,
+    description: `A actualizat datele clientului ${customer.name}`,
+  });
+  res.json(UpdateCustomerResponse.parse({ ...customer, vehicleCount }));
+});
+
+// Vehicles, visits, estimates, invoices and appointments of the customer are
+// removed with it (ON DELETE CASCADE in the schema).
+router.delete("/customers/:id", requirePermission("customers"), async (req, res): Promise<void> => {
+  const params = DeleteCustomerParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [customer] = await db.delete(customersTable).where(eq(customersTable.id, params.data.id)).returning();
+  if (!customer) {
+    res.status(404).json({ error: "Customer not found" });
+    return;
+  }
+  await logActivity(req, {
+    action: "deleted",
+    entityType: "customer",
+    entityId: customer.id,
+    description: `A șters clientul ${customer.name} (cu autovehiculele și istoricul lor)`,
+  });
+  res.sendStatus(204);
 });
 
 router.post("/customers/:id/share-link", requirePermission("customers"), async (req, res): Promise<void> => {

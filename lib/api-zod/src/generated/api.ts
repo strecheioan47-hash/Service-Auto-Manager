@@ -272,6 +272,42 @@ export const CreateCustomerResponse = zod.object({
 
 
 /**
+ * @summary Edit a customer
+ */
+export const UpdateCustomerParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+
+
+
+
+export const UpdateCustomerBody = zod.object({
+  "name": zod.string().min(1),
+  "phone": zod.string().min(1),
+  "email": zod.string().nullish()
+})
+
+export const UpdateCustomerResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().nullable(),
+  "vehicleCount": zod.number().int()
+})
+
+
+/**
+ * @summary Delete a customer together with their vehicles and history
+ */
+export const DeleteCustomerParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteCustomerResponse = zod.void()
+
+
+/**
  * @summary List technicians
  */
 export const ListTechniciansResponseItem = zod.object({

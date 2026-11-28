@@ -7,14 +7,14 @@ import { publishableKeyFromHost } from '@clerk/react/internal';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, CarFront, Camera, Check, ChevronDown,
   CircleDollarSign, ClipboardList, Clock3, CreditCard, Download, Edit3, Gauge, History, ImageOff, LayoutDashboard, Link2,
-  Menu, MoreHorizontal, Package, Phone, Plus, PrinterCheck, Search, Send, Settings2, ShieldCheck, Trash2, UserCog, UserRound,
+  Menu, MoreHorizontal, Package, Pencil, Phone, Plus, PrinterCheck, Search, Send, Settings2, ShieldCheck, Trash2, UserCog, UserRound,
   UsersRound, Wrench, X
 } from 'lucide-react';
 import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
 import {
   getGetDashboardQueryKey, getGetVehicleQueryKey, getListCustomersQueryKey, getListServiceVisitPhotosQueryKey,
   getListServiceVisitsQueryKey, getListTechniciansQueryKey, getListVehiclesQueryKey, useAddServiceVisitPhoto,
-  useCreateCustomer, useCreateServiceVisit, useCreateVehicle, useDeleteVehicle, useGetCustomerShareLink, useGetDashboard,
+  useCreateCustomer, useUpdateCustomer, useDeleteCustomer, useCreateServiceVisit, useCreateVehicle, useDeleteVehicle, useGetCustomerShareLink, useGetDashboard,
   useGetVehicle, useListCustomers, useListServiceVisitPhotos, useListServiceVisits, useListTechnicians, useListVehicles,
   useRemoveServiceVisitPhoto, useSendReminders, useUpdateServiceVisit, useUpdateVehicle
 } from '@workspace/api-client-react';
@@ -276,11 +276,19 @@ function VehicleForm({ vehicle, customers, technicians, onClose, onSaved }: { ve
   </Modal>;
 }
 
-function CustomerForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+function CustomerForm({ customer, onClose, onSaved }: { customer?: Customer; onClose: () => void; onSaved: () => void }) {
   const { t } = useSettings();
-  const create = useCreateCustomer(); const [form, setForm] = useState<CustomerInput>({ name: '', phone: '', email: '' }); const [error, setError] = useState('');
-  const submit = (e: React.FormEvent) => { e.preventDefault(); if (!form.name || !form.phone) { setError(t('Numele și telefonul sunt obligatorii.')); return; } create.mutate({ data: form }, { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListCustomersQueryKey() }); onSaved(); }, onError: () => setError(t('Adăugarea a eșuat. Încearcă din nou.')) }); };
-  return <Modal eyebrow={t('REGISTRU CLIENȚI')} title={t('Client nou')} onClose={onClose}><form onSubmit={submit}><div className="form-grid"><Field label={t('Nume complet *')}><TextInput autoFocus value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="ex. Mihai Popescu" data-testid="input-customer-name" /></Field><Field label={t('Telefon *')}><TextInput value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="07xx xxx xxx" data-testid="input-customer-phone" /></Field><Field label={t('Email')}><TextInput type="email" value={form.email || ''} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="mihai@email.ro" data-testid="input-customer-email" /></Field></div>{error && <p className="form-error">{error}</p>}<div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose} data-testid="button-cancel-customer">{t('Anulează')}</button><button className="button button-primary" disabled={create.isPending} data-testid="button-save-customer">{create.isPending ? t('Se salvează...') : t('Adaugă client')}<ArrowRight size={16} /></button></div></form></Modal>;
+  const create = useCreateCustomer(); const update = useUpdateCustomer();
+  const [form, setForm] = useState<CustomerInput>({ name: customer?.name ?? '', phone: customer?.phone ?? '', email: customer?.email ?? '' }); const [error, setError] = useState('');
+  const isPending = create.isPending || update.isPending;
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name || !form.phone) { setError(t('Numele și telefonul sunt obligatorii.')); return; }
+    const data = { ...form, email: form.email?.trim() || null };
+    const handlers = { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListCustomersQueryKey() }); queryClient.invalidateQueries({ queryKey: getListVehiclesQueryKey() }); onSaved(); }, onError: () => setError(t(customer ? 'Salvarea a eșuat. Încearcă din nou.' : 'Adăugarea a eșuat. Încearcă din nou.')) };
+    if (customer) update.mutate({ id: customer.id, data }, handlers); else create.mutate({ data }, handlers);
+  };
+  return <Modal eyebrow={t('REGISTRU CLIENȚI')} title={t(customer ? 'Editează clientul' : 'Client nou')} onClose={onClose}><form onSubmit={submit}><div className="form-grid"><Field label={t('Nume complet *')}><TextInput autoFocus value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="ex. Mihai Popescu" data-testid="input-customer-name" /></Field><Field label={t('Telefon *')}><TextInput value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="07xx xxx xxx" data-testid="input-customer-phone" /></Field><Field label={t('Email')}><TextInput type="email" value={form.email || ''} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="mihai@email.ro" data-testid="input-customer-email" /></Field></div>{error && <p className="form-error">{error}</p>}<div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose} data-testid="button-cancel-customer">{t('Anulează')}</button><button className="button button-primary" disabled={isPending} data-testid="button-save-customer">{isPending ? t('Se salvează...') : t(customer ? 'Salvează' : 'Adaugă client')}<ArrowRight size={16} /></button></div></form></Modal>;
 }
 
 function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehicle[]; technicians: Technician[]; onClose: () => void; onSaved: () => void }) {
@@ -589,6 +597,23 @@ function Customers() {
   const query = useListCustomers({ query: { queryKey: getListCustomersQueryKey() } }); const [search, setSearch] = useState(''); const [modal, setModal] = useState(false); const list = (query.data || []).filter(c => `${c.name} ${c.phone} ${c.email || ''}`.toLowerCase().includes(search.toLowerCase()));
   const shareLink = useGetCustomerShareLink();
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [menuId, setMenuId] = useState<number | null>(null);
+  const [editTarget, setEditTarget] = useState<Customer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
+  const remove = useDeleteCustomer();
+  useEffect(() => {
+    if (menuId == null) return;
+    const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.customer-menu')) setMenuId(null); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [menuId]);
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    remove.mutate({ id: deleteTarget.id }, { onSuccess: () => {
+      for (const key of [getListCustomersQueryKey(), getListVehiclesQueryKey(), getListServiceVisitsQueryKey(), getGetDashboardQueryKey()]) queryClient.invalidateQueries({ queryKey: key });
+      setDeleteTarget(null);
+    } });
+  };
   const copyShareLink = (customerId: number) => {
     shareLink.mutate({ id: customerId }, {
       onSuccess: (data) => {
@@ -604,7 +629,7 @@ function Customers() {
     [t('Nume complet'), t('Telefon'), t('Email'), t('autovehicule asociate')],
     list.map(c => [c.name, c.phone, c.email || '', c.vehicleCount]),
   );
-  return <div className="page-enter"><PageHeader eyebrow={t('REGISTRU / CLIENȚI')} title={t('Clienți')} description={`${list.length} ${t('clienți activi în baza atelierului.')}`} action={<div className="page-header-actions"><button className="button button-secondary" onClick={exportCsv} data-testid="button-export-customers"><Download size={16} />{t('Exportă CSV')}</button><button className="button button-primary" onClick={() => setModal(true)} data-testid="button-add-customer"><Plus size={17} />{t('Client nou')}</button></div>} /><div className="toolbar surface"><div className="search-wrap"><Search size={17} /><input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('Caută după nume, telefon sau email...')} data-testid="input-search-customers" /></div><div className="registry-summary"><UsersRound size={16} /> <strong>{list.reduce((sum, c) => sum + c.vehicleCount, 0)}</strong> {t('autovehicule asociate')}</div></div>{query.isLoading ? <LoadingPanel rows={5} /> : query.isError ? <ErrorPanel onRetry={() => query.refetch()} /> : list.length === 0 ? <EmptyPanel title={t('Niciun client găsit')} description={t('Adaugă primul client pentru a începe registrul.')} action={<button className="button button-primary" onClick={() => setModal(true)} data-testid="button-empty-add-customer"><Plus size={16} />{t('Adaugă client')}</button>} /> : <div className="customer-grid">{list.map(c => <div className="surface customer-tile" key={c.id} data-testid={`card-customer-${c.id}`}><div className="customer-tile-top"><div className="avatar avatar-amber avatar-large">{c.name.split(' ').map(x => x[0]).slice(0, 2).join('')}</div><button className="icon-button" data-testid={`button-customer-menu-${c.id}`}><MoreHorizontal size={18} /></button></div><h2>{c.name}</h2><div className="customer-contact"><span><Phone size={14} />{c.phone}</span><span><CreditCard size={14} />{c.email || t('Fără email')}</span></div><div className="customer-tile-foot"><span><CarFront size={15} />{c.vehicleCount} {t(c.vehicleCount === 1 ? 'autovehicul' : 'autovehicule')}</span><button type="button" className="text-link" onClick={() => copyShareLink(c.id)} data-testid={`button-copy-portal-${c.id}`}>{copiedId === c.id ? <><Check size={14} />{t('Copiat')}</> : <><Link2 size={14} />{t('Link client')}</>}</button><Link href={`/vehicles?customer=${c.id}`} className="text-link" data-testid={`link-customer-vehicles-${c.id}`}>{t('Vezi fișe')} <ArrowRight size={14} /></Link></div></div>)}</div>}{modal && <CustomerForm onClose={() => setModal(false)} onSaved={() => setModal(false)} />}</div>;
+  return <div className="page-enter"><PageHeader eyebrow={t('REGISTRU / CLIENȚI')} title={t('Clienți')} description={`${list.length} ${t('clienți activi în baza atelierului.')}`} action={<div className="page-header-actions"><button className="button button-secondary" onClick={exportCsv} data-testid="button-export-customers"><Download size={16} />{t('Exportă CSV')}</button><button className="button button-primary" onClick={() => setModal(true)} data-testid="button-add-customer"><Plus size={17} />{t('Client nou')}</button></div>} /><div className="toolbar surface"><div className="search-wrap"><Search size={17} /><input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('Caută după nume, telefon sau email...')} data-testid="input-search-customers" /></div><div className="registry-summary"><UsersRound size={16} /> <strong>{list.reduce((sum, c) => sum + c.vehicleCount, 0)}</strong> {t('autovehicule asociate')}</div></div>{query.isLoading ? <LoadingPanel rows={5} /> : query.isError ? <ErrorPanel onRetry={() => query.refetch()} /> : list.length === 0 ? <EmptyPanel title={t('Niciun client găsit')} description={t('Adaugă primul client pentru a începe registrul.')} action={<button className="button button-primary" onClick={() => setModal(true)} data-testid="button-empty-add-customer"><Plus size={16} />{t('Adaugă client')}</button>} /> : <div className="customer-grid">{list.map(c => <div className="surface customer-tile" key={c.id} data-testid={`card-customer-${c.id}`}><div className="customer-tile-top"><div className="avatar avatar-amber avatar-large">{c.name.split(' ').map(x => x[0]).slice(0, 2).join('')}</div><div className="customer-menu"><button className="icon-button" onClick={() => setMenuId(menuId === c.id ? null : c.id)} aria-label={t('Opțiuni client')} aria-expanded={menuId === c.id} data-testid={`button-customer-menu-${c.id}`}><MoreHorizontal size={18} /></button>{menuId === c.id && <div className="customer-menu-panel surface" role="menu"><button type="button" role="menuitem" onClick={() => { setEditTarget(c); setMenuId(null); }} data-testid={`button-edit-customer-${c.id}`}><Pencil size={14} />{t('Editează')}</button><button type="button" role="menuitem" className="danger" onClick={() => { setDeleteTarget(c); setMenuId(null); }} data-testid={`button-delete-customer-${c.id}`}><Trash2 size={14} />{t('Șterge')}</button></div>}</div></div><h2>{c.name}</h2><div className="customer-contact"><span><Phone size={14} />{c.phone}</span><span><CreditCard size={14} />{c.email || t('Fără email')}</span></div><div className="customer-tile-foot"><span><CarFront size={15} />{c.vehicleCount} {t(c.vehicleCount === 1 ? 'autovehicul' : 'autovehicule')}</span><button type="button" className="text-link" onClick={() => copyShareLink(c.id)} data-testid={`button-copy-portal-${c.id}`}>{copiedId === c.id ? <><Check size={14} />{t('Copiat')}</> : <><Link2 size={14} />{t('Link client')}</>}</button><Link href={`/vehicles?customer=${c.id}`} className="text-link" data-testid={`link-customer-vehicles-${c.id}`}>{t('Vezi fișe')} <ArrowRight size={14} /></Link></div></div>)}</div>}{modal && <CustomerForm onClose={() => setModal(false)} onSaved={() => setModal(false)} />}{editTarget && <CustomerForm customer={editTarget} onClose={() => setEditTarget(null)} onSaved={() => setEditTarget(null)} />}{deleteTarget && <Modal eyebrow={t('ACȚIUNE IREVERSIBILĂ')} title={t('Ștergi acest client?')} onClose={() => setDeleteTarget(null)}><p className="modal-copy"><strong>{deleteTarget.name}</strong> {deleteTarget.vehicleCount > 0 ? `${t('va fi eliminat împreună cu')} ${deleteTarget.vehicleCount} ${t(deleteTarget.vehicleCount === 1 ? 'autovehicul' : 'autovehicule')} ${t('și tot istoricul lor (vizite, devize, facturi, programări).')}` : t('va fi eliminat din registru.')}</p><div className="modal-actions"><button className="button button-secondary" onClick={() => setDeleteTarget(null)} data-testid="button-cancel-delete-customer">{t('Anulează')}</button><button className="button button-danger" onClick={confirmDelete} disabled={remove.isPending} data-testid="button-confirm-delete-customer">{remove.isPending ? t('Se șterge...') : t('Șterge clientul')}</button></div></Modal>}</div>;
 }
 
 function ServiceVisits() {
