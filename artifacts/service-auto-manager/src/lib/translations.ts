@@ -499,6 +499,9 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
     // Status labels & line-item placeholders
+    "Opțiuni cont": "Account options",
+    "Contul meu": "My account",
+    // Status labels & line-item placeholders
     "Este disponibilă o versiune nouă a aplicației.": "A new version of the app is available.",
     "Reîncarcă acum": "Reload now",
     // Status labels & line-item placeholders
@@ -1157,6 +1160,9 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "Opțiuni cont": "Opzioni account",
+    "Contul meu": "Il mio account",
     // Status labels & line-item placeholders
     "Este disponibilă o versiune nouă a aplicației.": "È disponibile una nuova versione dell’app.",
     "Reîncarcă acum": "Ricarica ora",

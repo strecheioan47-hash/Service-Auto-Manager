@@ -7,7 +7,7 @@ import { publishableKeyFromHost } from '@clerk/react/internal';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, CarFront, Camera, Check, ChevronDown,
   CircleDollarSign, ClipboardList, Clock3, CreditCard, Download, Edit3, Gauge, History, ImageOff, LayoutDashboard, Link2,
-  Menu, MoreHorizontal, Package, Pencil, Phone, Plus, PrinterCheck, Search, Send, Settings2, ShieldCheck, Trash2, UserCog, UserRound,
+  LogOut, Menu, MoreHorizontal, Package, Pencil, Phone, Plus, PrinterCheck, Search, Send, Settings2, ShieldCheck, Trash2, UserCog, UserRound,
   UsersRound, Wrench, X
 } from 'lucide-react';
 import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
@@ -142,6 +142,13 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { can } = usePermissions();
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileMenu, setProfileMenu] = useState(false);
+  useEffect(() => {
+    if (!profileMenu) return;
+    const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.profile-menu')) setProfileMenu(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [profileMenu]);
   const { user } = useUser();
   const { openUserProfile, signOut } = useClerk();
   const displayName = user?.fullName || user?.primaryEmailAddress?.emailAddress || t('Administrator');
@@ -195,7 +202,13 @@ function Shell({ children }: { children: React.ReactNode }) {
              <span className="avatar avatar-amber">{initials}</span>
              <span><strong>{displayName}</strong><small>{t('Cont atelier')}</small></span>
            </button>
-           <button className="profile-logout" type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} title={t('Ieșire din cont')} aria-label={t('Ieșire din cont')} data-testid="button-logout"><MoreHorizontal size={17} /></button>
+           <div className="profile-menu">
+             <button className="profile-logout" type="button" onClick={() => setProfileMenu((v) => !v)} title={t('Opțiuni cont')} aria-label={t('Opțiuni cont')} aria-expanded={profileMenu} data-testid="button-profile-menu"><MoreHorizontal size={17} /></button>
+             {profileMenu && <div className="profile-menu-panel" role="menu">
+               <button type="button" role="menuitem" onClick={() => { setProfileMenu(false); openUserProfile(); }} data-testid="button-my-account"><UserRound size={14} />{t('Contul meu')}</button>
+               <button type="button" role="menuitem" className="danger" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-logout"><LogOut size={14} />{t('Ieșire din cont')}</button>
+             </div>}
+           </div>
          </div>
       </div>
     </aside>
