@@ -19,3 +19,8 @@
 
 export * from "./garage";
 export * from "./billing";
+export * from "./settings";
+export * from "./team";
+export * from "./activity";
+export * from "./photos";
+export * from "./inventory";

@@ -11,8 +11,12 @@ export type ListVehiclesStatus = typeof ListVehiclesStatus[keyof typeof ListVehi
 
 export const ListVehiclesStatus = {
   all: 'all',
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;

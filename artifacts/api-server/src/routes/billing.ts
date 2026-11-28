@@ -22,9 +22,14 @@ import {
   vehiclesTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/requireAuth";
+import { requirePermission } from "../middlewares/requirePermission";
+import { logActivity } from "../lib/logActivity";
+import { getOrCreateWorkshopSettings } from "../lib/workshopSettings";
 
 const router: IRouter = Router();
 router.use(requireAuth);
+router.use("/estimates", requirePermission("billing"));
+router.use("/invoices", requirePermission("billing"));
 const asMoney = (value: string | number | null | undefined) => Number(value ?? 0);
 
 const estimateBaseSelect = {
@@ -40,6 +45,8 @@ const estimateBaseSelect = {
   subtotal: estimatesTable.subtotal,
   vat: estimatesTable.vat,
   total: estimatesTable.total,
+  signatureDataUrl: estimatesTable.signatureDataUrl,
+  signedAt: estimatesTable.signedAt,
 };
 
 const invoiceSelect = {
@@ -121,7 +128,8 @@ router.post("/estimates", async (req, res): Promise<void> => {
     total: item.quantity * item.unitPrice,
   }));
   const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-  const vat = Math.round(subtotal * 0.19 * 100) / 100;
+  const workshopSettings = await getOrCreateWorkshopSettings();
+  const vat = Math.round(subtotal * (workshopSettings.vatRate / 100) * 100) / 100;
   const total = subtotal + vat;
   const [estimate] = await db
     .insert(estimatesTable)
@@ -154,6 +162,12 @@ router.post("/estimates", async (req, res): Promise<void> => {
   );
 
   const record = await getEstimateRecord(estimate.id);
+  await logActivity(req, {
+    action: "created",
+    entityType: "estimate",
+    entityId: estimate.id,
+    description: `A creat devizul DV-${String(estimate.id).padStart(4, "0")} pentru ${record?.customerName ?? ""}`,
+  });
   res.status(201).json(CreateEstimateResponse.parse(record));
 });
 
@@ -185,13 +199,24 @@ router.patch("/estimates/:id", async (req, res): Promise<void> => {
 
   const [updated] = await db
     .update(estimatesTable)
-    .set({ status: body.data.status })
+    .set({
+      status: body.data.status,
+      ...(body.data.signatureDataUrl !== undefined
+        ? { signatureDataUrl: body.data.signatureDataUrl, signedAt: body.data.signatureDataUrl ? new Date().toISOString() : null }
+        : {}),
+    })
     .where(eq(estimatesTable.id, params.data.id))
     .returning();
   if (!updated) {
     res.status(404).json({ error: "Estimate not found" });
     return;
   }
+  await logActivity(req, {
+    action: "updated",
+    entityType: "estimate",
+    entityId: updated.id,
+    description: `A schimbat statusul devizului DV-${String(updated.id).padStart(4, "0")} în ${updated.status}`,
+  });
   res.json(UpdateEstimateResponse.parse(await getEstimateRecord(updated.id)));
 });
 
@@ -233,6 +258,13 @@ router.post("/estimates/:id/invoice", async (req, res): Promise<void> => {
     .update(estimatesTable)
     .set({ status: "invoiced" })
     .where(eq(estimatesTable.id, estimate.id));
+
+  await logActivity(req, {
+    action: "created",
+    entityType: "invoice",
+    entityId: invoice.id,
+    description: `A generat factura ${invoice.invoiceNumber} din devizul DV-${String(estimate.id).padStart(4, "0")}`,
+  });
 
   const [record] = await db
     .select(invoiceSelect)

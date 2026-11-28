@@ -11,6 +11,10 @@ export interface Vehicle {
   id: number;
   customerId: number;
   customerName: string;
+  /** @nullable */
+  technicianId: number | null;
+  /** @nullable */
+  technicianName: string | null;
   make: string;
   model: string;
   year: number;
@@ -24,4 +28,8 @@ export interface Vehicle {
   /** @nullable */
   lastVisit: string | null;
   estimatedCost: number;
+  /** @nullable */
+  nextServiceDate: string | null;
+  /** @nullable */
+  nextServiceMileage: number | null;
 }

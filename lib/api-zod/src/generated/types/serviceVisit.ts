@@ -5,6 +5,8 @@
  * Service Auto Manager API
  * OpenAPI spec version: 0.1.0
  */
+import type { ChecklistItem } from './checklistItem';
+import type { ServiceVisitItem } from './serviceVisitItem';
 import type { ServiceVisitStatus } from './serviceVisitStatus';
 
 export interface ServiceVisit {
@@ -12,8 +14,15 @@ export interface ServiceVisit {
   vehicleId: number;
   vehicleLabel: string;
   customerName: string;
+  /** @nullable */
+  technicianId: number | null;
+  /** @nullable */
+  technicianName: string | null;
   issue: string;
   status: ServiceVisitStatus;
   date: string;
   total: number;
+  laborHours: number;
+  checklist: ChecklistItem[];
+  items: ServiceVisitItem[];
 }

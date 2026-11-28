@@ -22,5 +22,9 @@ export interface Estimate {
   subtotal: number;
   vat: number;
   total: number;
+  /** @nullable */
+  signatureDataUrl: string | null;
+  /** @nullable */
+  signedAt: string | null;
   items: EstimateItem[];
 }

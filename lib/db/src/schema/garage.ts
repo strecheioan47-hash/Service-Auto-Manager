@@ -3,6 +3,7 @@ import {
   boolean,
   date,
   integer,
+  jsonb,
   numeric,
   pgTable,
   serial,
@@ -16,6 +17,12 @@ export const customersTable = pgTable("customers", {
   name: text("name").notNull(),
   phone: text("phone").notNull(),
   email: text("email"),
+  shareToken: text("share_token"),
+});
+
+export const baysTable = pgTable("bays", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
 });
 
 export const techniciansTable = pgTable("technicians", {
@@ -24,6 +31,7 @@ export const techniciansTable = pgTable("technicians", {
   phone: text("phone"),
   specialization: text("specialization"),
   active: boolean("active").notNull().default(true),
+  bayId: integer("bay_id").references(() => baysTable.id, { onDelete: "set null" }),
 });
 
 export const vehiclesTable = pgTable("vehicles", {
@@ -50,6 +58,8 @@ export const vehiclesTable = pgTable("vehicles", {
   nextServiceMileage: integer("next_service_mileage"),
 });
 
+export type ChecklistItem = { key: string; checked: boolean };
+
 export const serviceVisitsTable = pgTable("service_visits", {
   id: serial("id").primaryKey(),
   vehicleId: integer("vehicle_id")
@@ -62,6 +72,8 @@ export const serviceVisitsTable = pgTable("service_visits", {
   status: text("status").notNull().default("in_service"),
   serviceDate: date("service_date", { mode: "string" }).notNull(),
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
+  laborHours: numeric("labor_hours", { precision: 6, scale: 2 }).notNull().default("0"),
+  checklist: jsonb("checklist").$type<ChecklistItem[]>().notNull().default([]),
 });
 
 export const serviceVisitItemsTable = pgTable("service_visit_items", {
@@ -96,6 +108,9 @@ export const appointmentsTable = pgTable("appointments", {
 export const insertCustomerSchema = createInsertSchema(customersTable).omit({
   id: true,
 });
+export const insertBaySchema = createInsertSchema(baysTable).omit({
+  id: true,
+});
 export const insertTechnicianSchema = createInsertSchema(techniciansTable).omit({
   id: true,
 });
@@ -114,6 +129,8 @@ export const insertAppointmentSchema = createInsertSchema(appointmentsTable).omi
 
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type Customer = typeof customersTable.$inferSelect;
+export type InsertBay = z.infer<typeof insertBaySchema>;
+export type Bay = typeof baysTable.$inferSelect;
 export type InsertTechnician = z.infer<typeof insertTechnicianSchema>;
 export type Technician = typeof techniciansTable.$inferSelect;
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;

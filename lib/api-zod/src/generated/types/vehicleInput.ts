@@ -9,6 +9,8 @@ import type { VehicleInputStatus } from './vehicleInputStatus';
 
 export interface VehicleInput {
   customerId: number;
+  /** @nullable */
+  technicianId?: number | null;
   make: string;
   model: string;
   year: number;
@@ -20,4 +22,8 @@ export interface VehicleInput {
   /** @nullable */
   issue?: string | null;
   estimatedCost?: number;
+  /** @nullable */
+  nextServiceDate?: string | null;
+  /** @nullable */
+  nextServiceMileage?: number | null;
 }

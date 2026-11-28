@@ -13,21 +13,106 @@ export type ServiceVisitStatus = typeof ServiceVisitStatus[keyof typeof ServiceV
 
 
 export const ServiceVisitStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;
+
+export interface ChecklistItem {
+  key: string;
+  label: string;
+  checked: boolean;
+}
+
+export type ServiceVisitItemType = typeof ServiceVisitItemType[keyof typeof ServiceVisitItemType];
+
+
+export const ServiceVisitItemType = {
+  part: 'part',
+  labor: 'labor',
+} as const;
+
+export interface ServiceVisitItem {
+  id: number;
+  type: ServiceVisitItemType;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
 
 export interface ServiceVisit {
   id: number;
   vehicleId: number;
   vehicleLabel: string;
   customerName: string;
+  /** @nullable */
+  technicianId: number | null;
+  /** @nullable */
+  technicianName: string | null;
   issue: string;
   status: ServiceVisitStatus;
   date: string;
   total: number;
+  laborHours: number;
+  checklist: ChecklistItem[];
+  items: ServiceVisitItem[];
+}
+
+export type ServiceReminderReason = typeof ServiceReminderReason[keyof typeof ServiceReminderReason];
+
+
+export const ServiceReminderReason = {
+  date: 'date',
+  mileage: 'mileage',
+} as const;
+
+export interface ServiceReminder {
+  vehicleId: number;
+  vehicleLabel: string;
+  plate: string;
+  customerName: string;
+  customerPhone: string;
+  /** @nullable */
+  dueDate: string | null;
+  /** @nullable */
+  dueMileage: number | null;
+  reason: ServiceReminderReason;
+}
+
+export type AppointmentStatus = typeof AppointmentStatus[keyof typeof AppointmentStatus];
+
+
+export const AppointmentStatus = {
+  scheduled: 'scheduled',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
+} as const;
+
+export interface Appointment {
+  id: number;
+  customerId: number;
+  customerName: string;
+  /** @nullable */
+  vehicleId: number | null;
+  /** @nullable */
+  vehicleLabel: string | null;
+  /** @nullable */
+  technicianId: number | null;
+  /** @nullable */
+  technicianName: string | null;
+  scheduledAt: string;
+  reason: string;
+  status: AppointmentStatus;
+  /** @nullable */
+  notes: string | null;
 }
 
 export interface Dashboard {
@@ -37,6 +122,8 @@ export interface Dashboard {
   openIssues: number;
   monthlyRevenue: number;
   recentVisits: ServiceVisit[];
+  upcomingServices: ServiceReminder[];
+  todayAppointments: Appointment[];
 }
 
 export interface Customer {
@@ -61,9 +148,13 @@ export type VehicleStatus = typeof VehicleStatus[keyof typeof VehicleStatus];
 
 
 export const VehicleStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;
 
@@ -71,6 +162,10 @@ export interface Vehicle {
   id: number;
   customerId: number;
   customerName: string;
+  /** @nullable */
+  technicianId: number | null;
+  /** @nullable */
+  technicianName: string | null;
   make: string;
   model: string;
   year: number;
@@ -84,20 +179,30 @@ export interface Vehicle {
   /** @nullable */
   lastVisit: string | null;
   estimatedCost: number;
+  /** @nullable */
+  nextServiceDate: string | null;
+  /** @nullable */
+  nextServiceMileage: number | null;
 }
 
 export type VehicleInputStatus = typeof VehicleInputStatus[keyof typeof VehicleInputStatus];
 
 
 export const VehicleInputStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;
 
 export interface VehicleInput {
   customerId: number;
+  /** @nullable */
+  technicianId?: number | null;
   make: string;
   model: string;
   year: number;
@@ -109,20 +214,30 @@ export interface VehicleInput {
   /** @nullable */
   issue?: string | null;
   estimatedCost?: number;
+  /** @nullable */
+  nextServiceDate?: string | null;
+  /** @nullable */
+  nextServiceMileage?: number | null;
 }
 
 export type VehicleUpdateStatus = typeof VehicleUpdateStatus[keyof typeof VehicleUpdateStatus];
 
 
 export const VehicleUpdateStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;
 
 export interface VehicleUpdate {
   customerId?: number;
+  /** @nullable */
+  technicianId?: number | null;
   make?: string;
   model?: string;
   year?: number;
@@ -134,24 +249,174 @@ export interface VehicleUpdate {
   /** @nullable */
   issue?: string | null;
   estimatedCost?: number;
+  /** @nullable */
+  nextServiceDate?: string | null;
+  /** @nullable */
+  nextServiceMileage?: number | null;
 }
 
 export type ServiceVisitInputStatus = typeof ServiceVisitInputStatus[keyof typeof ServiceVisitInputStatus];
 
 
 export const ServiceVisitInputStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;
 
+export type ServiceVisitItemInputType = typeof ServiceVisitItemInputType[keyof typeof ServiceVisitItemInputType];
+
+
+export const ServiceVisitItemInputType = {
+  part: 'part',
+  labor: 'labor',
+} as const;
+
+export interface ServiceVisitItemInput {
+  type: ServiceVisitItemInputType;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
 export interface ServiceVisitInput {
   vehicleId: number;
+  /** @nullable */
+  technicianId?: number | null;
   issue: string;
   status: ServiceVisitInputStatus;
   date: string;
-  total: number;
+  laborHours?: number;
+  /** @minItems 1 */
+  items: ServiceVisitItemInput[];
+}
+
+export type ServiceVisitUpdateStatus = typeof ServiceVisitUpdateStatus[keyof typeof ServiceVisitUpdateStatus];
+
+
+export const ServiceVisitUpdateStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
+  in_service: 'in_service',
+  waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
+  completed: 'completed',
+} as const;
+
+export interface ChecklistItemUpdate {
+  key: string;
+  checked: boolean;
+}
+
+export interface ServiceVisitUpdate {
+  /** @nullable */
+  technicianId?: number | null;
+  status?: ServiceVisitUpdateStatus;
+  laborHours?: number;
+  checklist?: ChecklistItemUpdate[];
+}
+
+export interface Technician {
+  id: number;
+  name: string;
+  /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  specialization: string | null;
+  active: boolean;
+  activeVehicleCount: number;
+  /** @nullable */
+  bayId: number | null;
+  /** @nullable */
+  bayName: string | null;
+}
+
+export interface TechnicianInput {
+  /** @minLength 1 */
+  name: string;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  specialization?: string | null;
+  active?: boolean;
+  /** @nullable */
+  bayId?: number | null;
+}
+
+export interface TechnicianUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  specialization?: string | null;
+  active?: boolean;
+  /** @nullable */
+  bayId?: number | null;
+}
+
+export interface Bay {
+  id: number;
+  name: string;
+}
+
+export interface BayInput {
+  /** @minLength 1 */
+  name: string;
+}
+
+export type AppointmentInputStatus = typeof AppointmentInputStatus[keyof typeof AppointmentInputStatus];
+
+
+export const AppointmentInputStatus = {
+  scheduled: 'scheduled',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
+} as const;
+
+export interface AppointmentInput {
+  customerId: number;
+  /** @nullable */
+  vehicleId?: number | null;
+  /** @nullable */
+  technicianId?: number | null;
+  scheduledAt: string;
+  reason: string;
+  status?: AppointmentInputStatus;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export type AppointmentUpdateStatus = typeof AppointmentUpdateStatus[keyof typeof AppointmentUpdateStatus];
+
+
+export const AppointmentUpdateStatus = {
+  scheduled: 'scheduled',
+  confirmed: 'confirmed',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  no_show: 'no_show',
+} as const;
+
+export interface AppointmentUpdate {
+  /** @nullable */
+  vehicleId?: number | null;
+  /** @nullable */
+  technicianId?: number | null;
+  scheduledAt?: string;
+  reason?: string;
+  status?: AppointmentUpdateStatus;
+  /** @nullable */
+  notes?: string | null;
 }
 
 export type EstimateItemType = typeof EstimateItemType[keyof typeof EstimateItemType];
@@ -211,6 +476,10 @@ export interface Estimate {
   subtotal: number;
   vat: number;
   total: number;
+  /** @nullable */
+  signatureDataUrl: string | null;
+  /** @nullable */
+  signedAt: string | null;
   items: EstimateItem[];
 }
 
@@ -249,6 +518,8 @@ export const EstimateUpdateStatus = {
 
 export interface EstimateUpdate {
   status: EstimateUpdateStatus;
+  /** @nullable */
+  signatureDataUrl?: string | null;
 }
 
 export type InvoiceStatus = typeof InvoiceStatus[keyof typeof InvoiceStatus];
@@ -274,6 +545,344 @@ export interface Invoice {
   total: number;
 }
 
+export interface MonthlyRevenuePoint {
+  month: string;
+  total: number;
+}
+
+export interface TopIssue {
+  issue: string;
+  count: number;
+}
+
+export interface TopCustomer {
+  customerId: number;
+  customerName: string;
+  visitCount: number;
+  totalSpent: number;
+}
+
+export interface TechnicianPerformance {
+  technicianId: number;
+  technicianName: string;
+  visitCount: number;
+  totalRevenue: number;
+}
+
+export interface ReportsOverview {
+  totalRevenue: number;
+  totalVisits: number;
+  avgTicket: number;
+  activeCustomers: number;
+  monthlyRevenue: MonthlyRevenuePoint[];
+  topIssues: TopIssue[];
+  topCustomers: TopCustomer[];
+  technicianPerformance: TechnicianPerformance[];
+}
+
+export type WorkshopSettingsLocale = typeof WorkshopSettingsLocale[keyof typeof WorkshopSettingsLocale];
+
+
+export const WorkshopSettingsLocale = {
+  ro: 'ro',
+  en: 'en',
+  it: 'it',
+} as const;
+
+export type WorkshopSettingsCurrency = typeof WorkshopSettingsCurrency[keyof typeof WorkshopSettingsCurrency];
+
+
+export const WorkshopSettingsCurrency = {
+  RON: 'RON',
+  EUR: 'EUR',
+  GBP: 'GBP',
+} as const;
+
+export type WorkshopSettingsThemeColor = typeof WorkshopSettingsThemeColor[keyof typeof WorkshopSettingsThemeColor];
+
+
+export const WorkshopSettingsThemeColor = {
+  turquoise: 'turquoise',
+  blue: 'blue',
+  green: 'green',
+  amber: 'amber',
+  red: 'red',
+} as const;
+
+export interface WorkshopSettings {
+  locale: WorkshopSettingsLocale;
+  currency: WorkshopSettingsCurrency;
+  name: string;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  taxId: string | null;
+  openTime: string;
+  closeTime: string;
+  vatRate: number;
+  reminderDays: number;
+  reminderMileage: number;
+  themeColor: WorkshopSettingsThemeColor;
+}
+
+export type WorkshopSettingsUpdateLocale = typeof WorkshopSettingsUpdateLocale[keyof typeof WorkshopSettingsUpdateLocale];
+
+
+export const WorkshopSettingsUpdateLocale = {
+  ro: 'ro',
+  en: 'en',
+  it: 'it',
+} as const;
+
+export type WorkshopSettingsUpdateCurrency = typeof WorkshopSettingsUpdateCurrency[keyof typeof WorkshopSettingsUpdateCurrency];
+
+
+export const WorkshopSettingsUpdateCurrency = {
+  RON: 'RON',
+  EUR: 'EUR',
+  GBP: 'GBP',
+} as const;
+
+export type WorkshopSettingsUpdateThemeColor = typeof WorkshopSettingsUpdateThemeColor[keyof typeof WorkshopSettingsUpdateThemeColor];
+
+
+export const WorkshopSettingsUpdateThemeColor = {
+  turquoise: 'turquoise',
+  blue: 'blue',
+  green: 'green',
+  amber: 'amber',
+  red: 'red',
+} as const;
+
+export interface WorkshopSettingsUpdate {
+  locale?: WorkshopSettingsUpdateLocale;
+  currency?: WorkshopSettingsUpdateCurrency;
+  name?: string;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  taxId?: string | null;
+  openTime?: string;
+  closeTime?: string;
+  vatRate?: number;
+  reminderDays?: number;
+  reminderMileage?: number;
+  themeColor?: WorkshopSettingsUpdateThemeColor;
+}
+
+export interface Permissions {
+  dashboard: boolean;
+  vehicles: boolean;
+  customers: boolean;
+  technicians: boolean;
+  appointments: boolean;
+  serviceVisits: boolean;
+  billing: boolean;
+  reports: boolean;
+  settings: boolean;
+  team: boolean;
+  inventory: boolean;
+}
+
+export type MeRole = typeof MeRole[keyof typeof MeRole];
+
+
+export const MeRole = {
+  admin: 'admin',
+  mecanic: 'mecanic',
+  receptie: 'receptie',
+} as const;
+
+export interface Me {
+  id: number;
+  email: string;
+  /** @nullable */
+  name: string | null;
+  role: MeRole;
+  permissions: Permissions;
+}
+
+export type TeamMemberRole = typeof TeamMemberRole[keyof typeof TeamMemberRole];
+
+
+export const TeamMemberRole = {
+  admin: 'admin',
+  mecanic: 'mecanic',
+  receptie: 'receptie',
+} as const;
+
+export interface TeamMember {
+  id: number;
+  /** @nullable */
+  clerkUserId: string | null;
+  email: string;
+  /** @nullable */
+  name: string | null;
+  role: TeamMemberRole;
+  active: boolean;
+  createdAt: string;
+}
+
+export type TeamMemberInputRole = typeof TeamMemberInputRole[keyof typeof TeamMemberInputRole];
+
+
+export const TeamMemberInputRole = {
+  admin: 'admin',
+  mecanic: 'mecanic',
+  receptie: 'receptie',
+} as const;
+
+export interface TeamMemberInput {
+  email: string;
+  /** @nullable */
+  name?: string | null;
+  role: TeamMemberInputRole;
+}
+
+export type TeamMemberUpdateRole = typeof TeamMemberUpdateRole[keyof typeof TeamMemberUpdateRole];
+
+
+export const TeamMemberUpdateRole = {
+  admin: 'admin',
+  mecanic: 'mecanic',
+  receptie: 'receptie',
+} as const;
+
+export interface TeamMemberUpdate {
+  /** @nullable */
+  name?: string | null;
+  role?: TeamMemberUpdateRole;
+  active?: boolean;
+}
+
+export interface ServiceVisitPhoto {
+  id: number;
+  serviceVisitId: number;
+  dataUrl: string;
+  /** @nullable */
+  caption: string | null;
+  createdAt: string;
+}
+
+export interface ServiceVisitPhotoInput {
+  dataUrl: string;
+  /** @nullable */
+  caption?: string | null;
+}
+
+export interface ActivityLogEntry {
+  id: number;
+  actorEmail: string;
+  /** @nullable */
+  actorName: string | null;
+  action: string;
+  entityType: string;
+  /** @nullable */
+  entityId: number | null;
+  description: string;
+  createdAt: string;
+}
+
+export interface Part {
+  id: number;
+  name: string;
+  /** @nullable */
+  sku: string | null;
+  quantity: number;
+  reorderThreshold: number;
+  unitPrice: number;
+}
+
+export interface PartInput {
+  /** @minLength 1 */
+  name: string;
+  /** @nullable */
+  sku?: string | null;
+  quantity: number;
+  reorderThreshold: number;
+  unitPrice: number;
+}
+
+export interface PartUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  sku?: string | null;
+  quantity?: number;
+  reorderThreshold?: number;
+  unitPrice?: number;
+}
+
+export interface ShareLink {
+  token: string;
+}
+
+export type PublicPortalVisitStatus = typeof PublicPortalVisitStatus[keyof typeof PublicPortalVisitStatus];
+
+
+export const PublicPortalVisitStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
+  in_service: 'in_service',
+  waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
+  completed: 'completed',
+} as const;
+
+export interface PublicPortalVisit {
+  date: string;
+  issue: string;
+  status: PublicPortalVisitStatus;
+  total: number;
+}
+
+export type PublicPortalVehicleStatus = typeof PublicPortalVehicleStatus[keyof typeof PublicPortalVehicleStatus];
+
+
+export const PublicPortalVehicleStatus = {
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
+  in_service: 'in_service',
+  waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
+  completed: 'completed',
+} as const;
+
+export interface PublicPortalVehicle {
+  id: number;
+  make: string;
+  model: string;
+  year: number;
+  plate: string;
+  status: PublicPortalVehicleStatus;
+  mileage: number;
+  /** @nullable */
+  nextServiceDate: string | null;
+  /** @nullable */
+  nextServiceMileage: number | null;
+  visits: PublicPortalVisit[];
+}
+
+export interface PublicPortal {
+  customerName: string;
+  workshopName: string;
+  vehicles: PublicPortalVehicle[];
+}
+
+export interface ReminderSendResult {
+  total: number;
+  sent: number;
+  skippedNoEmail: number;
+}
+
 export type ListVehiclesParams = {
 search?: string;
 status?: ListVehiclesStatus;
@@ -284,9 +893,13 @@ export type ListVehiclesStatus = typeof ListVehiclesStatus[keyof typeof ListVehi
 
 export const ListVehiclesStatus = {
   all: 'all',
+  received: 'received',
+  diagnosis: 'diagnosis',
+  awaiting_approval: 'awaiting_approval',
   in_service: 'in_service',
-  ready: 'ready',
   waiting_parts: 'waiting_parts',
+  quality_check: 'quality_check',
+  ready: 'ready',
   completed: 'completed',
 } as const;
 

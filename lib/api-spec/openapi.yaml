@@ -26,6 +26,16 @@ tags:
     description: Estimate and parts operations
   - name: invoices
     description: Invoice operations
+  - name: reports
+    description: Reporting and analytics operations
+  - name: settings
+    description: Workshop settings operations
+  - name: team
+    description: Team members and permissions operations
+  - name: inventory
+    description: Parts inventory operations
+  - name: portal
+    description: Public customer portal operations
 paths:
   /healthz:
     get:
@@ -236,6 +246,49 @@ paths:
           description: Technician deleted
         "404":
           description: Technician not found
+  /bays:
+    get:
+      operationId: listBays
+      tags: [technicians]
+      summary: List work bays/lifts
+      responses:
+        "200":
+          description: Bay list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bay"
+    post:
+      operationId: createBay
+      tags: [technicians]
+      summary: Add a work bay/lift
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BayInput"
+      responses:
+        "201":
+          description: Created bay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bay"
+  /bays/{id}:
+    delete:
+      operationId: deleteBay
+      tags: [technicians]
+      summary: Remove a work bay/lift
+      parameters:
+        - $ref: "#/components/parameters/BayId"
+      responses:
+        "204":
+          description: Bay deleted
+        "404":
+          description: Bay not found
   /service-visits:
     get:
       operationId: listServiceVisits
@@ -267,6 +320,28 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServiceVisit"
+  /service-visits/{id}:
+    patch:
+      operationId: updateServiceVisit
+      tags: [service-visits]
+      summary: Update a service visit (status, technician, labor hours, checklist)
+      parameters:
+        - $ref: "#/components/parameters/ServiceVisitId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceVisitUpdate"
+      responses:
+        "200":
+          description: Updated service visit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceVisit"
+        "404":
+          description: Service visit not found
   /appointments:
     get:
       operationId: listAppointments
@@ -429,6 +504,296 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Invoice"
+  /reports/overview:
+    get:
+      operationId: getReportsOverview
+      tags: [reports]
+      summary: Get workshop performance overview
+      responses:
+        "200":
+          description: Reports overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportsOverview"
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get workshop settings
+      responses:
+        "200":
+          description: Workshop settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkshopSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update workshop settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkshopSettingsUpdate"
+      responses:
+        "200":
+          description: Updated workshop settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkshopSettings"
+  /me:
+    get:
+      operationId: getMe
+      tags: [team]
+      summary: Get the signed-in user's role and permissions
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+  /team:
+    get:
+      operationId: listTeamMembers
+      tags: [team]
+      summary: List team members
+      responses:
+        "200":
+          description: Team member list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+    post:
+      operationId: inviteTeamMember
+      tags: [team]
+      summary: Invite a team member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamMemberInput"
+      responses:
+        "201":
+          description: Invited team member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+  /team/{id}:
+    patch:
+      operationId: updateTeamMember
+      tags: [team]
+      summary: Update a team member
+      parameters:
+        - $ref: "#/components/parameters/TeamMemberId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamMemberUpdate"
+      responses:
+        "200":
+          description: Updated team member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+        "404":
+          description: Team member not found
+    delete:
+      operationId: removeTeamMember
+      tags: [team]
+      summary: Remove a team member
+      parameters:
+        - $ref: "#/components/parameters/TeamMemberId"
+      responses:
+        "204":
+          description: Team member removed
+        "404":
+          description: Team member not found
+  /service-visits/{id}/photos:
+    get:
+      operationId: listServiceVisitPhotos
+      tags: [service-visits]
+      summary: List photos for a service visit
+      parameters:
+        - $ref: "#/components/parameters/ServiceVisitId"
+      responses:
+        "200":
+          description: Photo list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceVisitPhoto"
+    post:
+      operationId: addServiceVisitPhoto
+      tags: [service-visits]
+      summary: Add a photo to a service visit
+      parameters:
+        - $ref: "#/components/parameters/ServiceVisitId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceVisitPhotoInput"
+      responses:
+        "201":
+          description: Created photo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceVisitPhoto"
+  /service-visit-photos/{photoId}:
+    delete:
+      operationId: removeServiceVisitPhoto
+      tags: [service-visits]
+      summary: Remove a service visit photo
+      parameters:
+        - $ref: "#/components/parameters/ServiceVisitPhotoId"
+      responses:
+        "204":
+          description: Photo removed
+        "404":
+          description: Photo not found
+  /activity-log:
+    get:
+      operationId: listActivityLog
+      tags: [team]
+      summary: List recent activity log entries
+      responses:
+        "200":
+          description: Activity log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityLogEntry"
+  /inventory:
+    get:
+      operationId: listParts
+      tags: [inventory]
+      summary: List parts inventory
+      responses:
+        "200":
+          description: Part list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Part"
+    post:
+      operationId: createPart
+      tags: [inventory]
+      summary: Add a part to inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartInput"
+      responses:
+        "201":
+          description: Created part
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Part"
+  /inventory/{id}:
+    patch:
+      operationId: updatePart
+      tags: [inventory]
+      summary: Update a part
+      parameters:
+        - $ref: "#/components/parameters/PartId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartUpdate"
+      responses:
+        "200":
+          description: Updated part
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Part"
+        "404":
+          description: Part not found
+    delete:
+      operationId: deletePart
+      tags: [inventory]
+      summary: Remove a part
+      parameters:
+        - $ref: "#/components/parameters/PartId"
+      responses:
+        "204":
+          description: Part deleted
+        "404":
+          description: Part not found
+  /customers/{id}/share-link:
+    post:
+      operationId: getCustomerShareLink
+      tags: [portal]
+      summary: Get or create the public portal share token for a customer
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "200":
+          description: Share token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareLink"
+        "404":
+          description: Customer not found
+  /public/portal/{token}:
+    get:
+      operationId: getPublicPortal
+      tags: [portal]
+      summary: Get a customer's read-only portal view (no authentication required)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Portal data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicPortal"
+        "404":
+          description: Portal not found
+  /reminders/send:
+    post:
+      operationId: sendReminders
+      tags: [dashboard]
+      summary: Send service reminder emails to customers currently due, right now
+      responses:
+        "200":
+          description: Send summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReminderSendResult"
 components:
   parameters:
     VehicleId:
@@ -449,7 +814,43 @@ components:
       required: true
       schema:
         type: integer
+    BayId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
     AppointmentId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    TeamMemberId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    ServiceVisitId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    ServiceVisitPhotoId:
+      name: photoId
+      in: path
+      required: true
+      schema:
+        type: integer
+    PartId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    CustomerId:
       name: id
       in: path
       required: true
@@ -644,7 +1045,7 @@ components:
           type: ["integer", "null"]
     ServiceVisit:
       type: object
-      required: [id, vehicleId, vehicleLabel, customerName, technicianId, technicianName, issue, status, date, total, items]
+      required: [id, vehicleId, vehicleLabel, customerName, technicianId, technicianName, issue, status, date, total, laborHours, checklist, items]
       properties:
         id:
           type: integer
@@ -667,6 +1068,12 @@ components:
           type: string
         total:
           type: number
+        laborHours:
+          type: number
+        checklist:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistItem"
         items:
           type: array
           items:
@@ -686,11 +1093,45 @@ components:
           enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
         date:
           type: string
+        laborHours:
+          type: number
         items:
           type: array
           minItems: 1
           items:
             $ref: "#/components/schemas/ServiceVisitItemInput"
+    ServiceVisitUpdate:
+      type: object
+      properties:
+        technicianId:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
+        laborHours:
+          type: number
+        checklist:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChecklistItemUpdate"
+    ChecklistItem:
+      type: object
+      required: [key, label, checked]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        checked:
+          type: boolean
+    ChecklistItemUpdate:
+      type: object
+      required: [key, checked]
+      properties:
+        key:
+          type: string
+        checked:
+          type: boolean
     ServiceVisitItem:
       type: object
       required: [id, type, description, quantity, unitPrice, total]
@@ -723,7 +1164,7 @@ components:
           type: number
     Technician:
       type: object
-      required: [id, name, phone, specialization, active, activeVehicleCount]
+      required: [id, name, phone, specialization, active, activeVehicleCount, bayId, bayName]
       properties:
         id:
           type: integer
@@ -737,6 +1178,10 @@ components:
           type: boolean
         activeVehicleCount:
           type: integer
+        bayId:
+          type: ["integer", "null"]
+        bayName:
+          type: ["string", "null"]
     TechnicianInput:
       type: object
       required: [name]
@@ -750,6 +1195,8 @@ components:
           type: ["string", "null"]
         active:
           type: boolean
+        bayId:
+          type: ["integer", "null"]
     TechnicianUpdate:
       type: object
       properties:
@@ -762,6 +1209,23 @@ components:
           type: ["string", "null"]
         active:
           type: boolean
+        bayId:
+          type: ["integer", "null"]
+    Bay:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    BayInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
     Appointment:
       type: object
       required: [id, customerId, customerName, vehicleId, vehicleLabel, technicianId, technicianName, scheduledAt, reason, status, notes]
@@ -856,7 +1320,7 @@ components:
           type: number
     Estimate:
       type: object
-      required: [id, vehicleId, vehicleLabel, plate, customerName, issue, status, date, notes, subtotal, vat, total, items]
+      required: [id, vehicleId, vehicleLabel, plate, customerName, issue, status, date, notes, subtotal, vat, total, signatureDataUrl, signedAt, items]
       properties:
         id:
           type: integer
@@ -883,6 +1347,10 @@ components:
           type: number
         total:
           type: number
+        signatureDataUrl:
+          type: ["string", "null"]
+        signedAt:
+          type: ["string", "null"]
         items:
           type: array
           items:
@@ -914,6 +1382,8 @@ components:
         status:
           type: string
           enum: [draft, sent, approved, rejected, invoiced]
+        signatureDataUrl:
+          type: ["string", "null"]
     Invoice:
       type: object
       required: [id, estimateId, invoiceNumber, vehicleLabel, customerName, status, issueDate, dueDate, subtotal, vat, total]
@@ -941,4 +1411,369 @@ components:
           type: number
         total:
           type: number
+    MonthlyRevenuePoint:
+      type: object
+      required: [month, total]
+      properties:
+        month:
+          type: string
+        total:
+          type: number
+    TopIssue:
+      type: object
+      required: [issue, count]
+      properties:
+        issue:
+          type: string
+        count:
+          type: integer
+    TopCustomer:
+      type: object
+      required: [customerId, customerName, visitCount, totalSpent]
+      properties:
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        visitCount:
+          type: integer
+        totalSpent:
+          type: number
+    TechnicianPerformance:
+      type: object
+      required: [technicianId, technicianName, visitCount, totalRevenue]
+      properties:
+        technicianId:
+          type: integer
+        technicianName:
+          type: string
+        visitCount:
+          type: integer
+        totalRevenue:
+          type: number
+    ReportsOverview:
+      type: object
+      required: [totalRevenue, totalVisits, avgTicket, activeCustomers, monthlyRevenue, topIssues, topCustomers, technicianPerformance]
+      properties:
+        totalRevenue:
+          type: number
+        totalVisits:
+          type: integer
+        avgTicket:
+          type: number
+        activeCustomers:
+          type: integer
+        monthlyRevenue:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyRevenuePoint"
+        topIssues:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopIssue"
+        topCustomers:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopCustomer"
+        technicianPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/TechnicianPerformance"
+    WorkshopSettings:
+      type: object
+      required: [locale, currency, name, address, phone, taxId, openTime, closeTime, vatRate, reminderDays, reminderMileage, themeColor]
+      properties:
+        locale:
+          type: string
+          enum: [ro, en, it]
+        currency:
+          type: string
+          enum: [RON, EUR, GBP]
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        taxId:
+          type: ["string", "null"]
+        openTime:
+          type: string
+        closeTime:
+          type: string
+        vatRate:
+          type: integer
+        reminderDays:
+          type: integer
+        reminderMileage:
+          type: integer
+        themeColor:
+          type: string
+          enum: [turquoise, blue, green, amber, red]
+    WorkshopSettingsUpdate:
+      type: object
+      properties:
+        locale:
+          type: string
+          enum: [ro, en, it]
+        currency:
+          type: string
+          enum: [RON, EUR, GBP]
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        taxId:
+          type: ["string", "null"]
+        openTime:
+          type: string
+        closeTime:
+          type: string
+        vatRate:
+          type: integer
+        reminderDays:
+          type: integer
+        reminderMileage:
+          type: integer
+        themeColor:
+          type: string
+          enum: [turquoise, blue, green, amber, red]
+    Permissions:
+      type: object
+      required: [dashboard, vehicles, customers, technicians, appointments, serviceVisits, billing, reports, settings, team, inventory]
+      properties:
+        dashboard:
+          type: boolean
+        vehicles:
+          type: boolean
+        customers:
+          type: boolean
+        technicians:
+          type: boolean
+        appointments:
+          type: boolean
+        serviceVisits:
+          type: boolean
+        billing:
+          type: boolean
+        reports:
+          type: boolean
+        settings:
+          type: boolean
+        team:
+          type: boolean
+        inventory:
+          type: boolean
+    Me:
+      type: object
+      required: [id, email, name, role, permissions]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [admin, mecanic, receptie]
+        permissions:
+          $ref: "#/components/schemas/Permissions"
+    TeamMember:
+      type: object
+      required: [id, clerkUserId, email, name, role, active, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: ["string", "null"]
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [admin, mecanic, receptie]
+        active:
+          type: boolean
+        createdAt:
+          type: string
+    TeamMemberInput:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [admin, mecanic, receptie]
+    TeamMemberUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [admin, mecanic, receptie]
+        active:
+          type: boolean
+    ServiceVisitPhoto:
+      type: object
+      required: [id, serviceVisitId, dataUrl, caption, createdAt]
+      properties:
+        id:
+          type: integer
+        serviceVisitId:
+          type: integer
+        dataUrl:
+          type: string
+        caption:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+    ServiceVisitPhotoInput:
+      type: object
+      required: [dataUrl]
+      properties:
+        dataUrl:
+          type: string
+        caption:
+          type: ["string", "null"]
+    ActivityLogEntry:
+      type: object
+      required: [id, actorEmail, actorName, action, entityType, entityId, description, createdAt]
+      properties:
+        id:
+          type: integer
+        actorEmail:
+          type: string
+        actorName:
+          type: ["string", "null"]
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: ["integer", "null"]
+        description:
+          type: string
+        createdAt:
+          type: string
+    Part:
+      type: object
+      required: [id, name, sku, quantity, reorderThreshold, unitPrice]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: ["string", "null"]
+        quantity:
+          type: integer
+        reorderThreshold:
+          type: integer
+        unitPrice:
+          type: number
+    PartInput:
+      type: object
+      required: [name, quantity, reorderThreshold, unitPrice]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        sku:
+          type: ["string", "null"]
+        quantity:
+          type: integer
+        reorderThreshold:
+          type: integer
+        unitPrice:
+          type: number
+    PartUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        sku:
+          type: ["string", "null"]
+        quantity:
+          type: integer
+        reorderThreshold:
+          type: integer
+        unitPrice:
+          type: number
+    ShareLink:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    PublicPortalVisit:
+      type: object
+      required: [date, issue, status, total]
+      properties:
+        date:
+          type: string
+        issue:
+          type: string
+        status:
+          type: string
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
+        total:
+          type: number
+    PublicPortalVehicle:
+      type: object
+      required: [id, make, model, year, plate, status, mileage, nextServiceDate, nextServiceMileage, visits]
+      properties:
+        id:
+          type: integer
+        make:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        plate:
+          type: string
+        status:
+          type: string
+          enum: [received, diagnosis, awaiting_approval, in_service, waiting_parts, quality_check, ready, completed]
+        mileage:
+          type: integer
+        nextServiceDate:
+          type: ["string", "null"]
+        nextServiceMileage:
+          type: ["integer", "null"]
+        visits:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicPortalVisit"
+    PublicPortal:
+      type: object
+      required: [customerName, workshopName, vehicles]
+      properties:
+        customerName:
+          type: string
+        workshopName:
+          type: string
+        vehicles:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicPortalVehicle"
+    ReminderSendResult:
+      type: object
+      required: [total, sent, skippedNoEmail]
+      properties:
+        total:
+          type: integer
+        sent:
+          type: integer
+        skippedNoEmail:
+          type: integer
 

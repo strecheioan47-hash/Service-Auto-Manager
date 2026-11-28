@@ -11,9 +11,12 @@ import {
 } from "@workspace/api-zod";
 import { appointmentsTable, customersTable, db, techniciansTable, vehiclesTable } from "@workspace/db";
 import { requireAuth } from "../middlewares/requireAuth";
+import { requirePermission } from "../middlewares/requirePermission";
+import { logActivity } from "../lib/logActivity";
 
 const router: IRouter = Router();
 router.use(requireAuth);
+router.use("/appointments", requirePermission("appointments"));
 
 const appointmentSelect = {
   id: appointmentsTable.id,
@@ -69,6 +72,12 @@ router.post("/appointments", async (req, res): Promise<void> => {
   }
 
   const [row] = await appointmentsQuery().where(eq(appointmentsTable.id, appointment.id));
+  await logActivity(req, {
+    action: "created",
+    entityType: "appointment",
+    entityId: appointment.id,
+    description: `A creat o programare pentru ${row?.customerName ?? ""}`,
+  });
   res.status(201).json(CreateAppointmentResponse.parse(row));
 });
 
@@ -95,6 +104,12 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
   }
 
   const [row] = await appointmentsQuery().where(eq(appointmentsTable.id, updated.id));
+  await logActivity(req, {
+    action: "updated",
+    entityType: "appointment",
+    entityId: updated.id,
+    description: `A actualizat programarea lui ${row?.customerName ?? ""} (status: ${updated.status})`,
+  });
   res.json(UpdateAppointmentResponse.parse(row));
 });
 
@@ -113,6 +128,12 @@ router.delete("/appointments/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Appointment not found" });
     return;
   }
+  await logActivity(req, {
+    action: "deleted",
+    entityType: "appointment",
+    entityId: deleted.id,
+    description: "A șters o programare",
+  });
   res.sendStatus(204);
 });
 

@@ -9,4 +9,6 @@ import type { EstimateUpdateStatus } from './estimateUpdateStatus';
 
 export interface EstimateUpdate {
   status: EstimateUpdateStatus;
+  /** @nullable */
+  signatureDataUrl?: string | null;
 }

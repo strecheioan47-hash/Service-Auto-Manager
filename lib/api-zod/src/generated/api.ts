@@ -31,10 +31,49 @@ export const GetDashboardResponse = zod.object({
   "vehicleId": zod.number().int(),
   "vehicleLabel": zod.string(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "issue": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "date": zod.string(),
+  "total": zod.number(),
+  "laborHours": zod.number(),
+  "checklist": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "checked": zod.boolean()
+})),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
   "total": zod.number()
+}))
+})),
+  "upcomingServices": zod.array(zod.object({
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "plate": zod.string(),
+  "customerName": zod.string(),
+  "customerPhone": zod.string(),
+  "dueDate": zod.string().nullable(),
+  "dueMileage": zod.number().int().nullable(),
+  "reason": zod.enum(['date', 'mileage'])
+})),
+  "todayAppointments": zod.array(zod.object({
+  "id": zod.number().int(),
+  "customerId": zod.number().int(),
+  "customerName": zod.string(),
+  "vehicleId": zod.number().int().nullable(),
+  "vehicleLabel": zod.string().nullable(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
+  "scheduledAt": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']),
+  "notes": zod.string().nullable()
 }))
 })
 
@@ -44,13 +83,15 @@ export const GetDashboardResponse = zod.object({
  */
 export const ListVehiclesQueryParams = zod.object({
   "search": zod.coerce.string().optional(),
-  "status": zod.enum(['all', 'in_service', 'ready', 'waiting_parts', 'completed']).optional()
+  "status": zod.enum(['all', 'received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']).optional()
 })
 
 export const ListVehiclesResponseItem = zod.object({
   "id": zod.number().int(),
   "customerId": zod.number().int(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "make": zod.string(),
   "model": zod.string(),
   "year": zod.number().int(),
@@ -58,10 +99,12 @@ export const ListVehiclesResponseItem = zod.object({
   "vin": zod.string(),
   "mileage": zod.number().int(),
   "fuel": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "issue": zod.string().nullable(),
   "lastVisit": zod.string().nullable(),
-  "estimatedCost": zod.number()
+  "estimatedCost": zod.number(),
+  "nextServiceDate": zod.string().nullable(),
+  "nextServiceMileage": zod.number().int().nullable()
 })
 export const ListVehiclesResponse = zod.array(ListVehiclesResponseItem)
 
@@ -71,6 +114,7 @@ export const ListVehiclesResponse = zod.array(ListVehiclesResponseItem)
  */
 export const CreateVehicleBody = zod.object({
   "customerId": zod.number().int(),
+  "technicianId": zod.number().int().nullish(),
   "make": zod.string(),
   "model": zod.string(),
   "year": zod.number().int(),
@@ -78,15 +122,19 @@ export const CreateVehicleBody = zod.object({
   "vin": zod.string(),
   "mileage": zod.number().int(),
   "fuel": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "issue": zod.string().nullish(),
-  "estimatedCost": zod.number().optional()
+  "estimatedCost": zod.number().optional(),
+  "nextServiceDate": zod.string().nullish(),
+  "nextServiceMileage": zod.number().int().nullish()
 })
 
 export const CreateVehicleResponse = zod.object({
   "id": zod.number().int(),
   "customerId": zod.number().int(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "make": zod.string(),
   "model": zod.string(),
   "year": zod.number().int(),
@@ -94,10 +142,12 @@ export const CreateVehicleResponse = zod.object({
   "vin": zod.string(),
   "mileage": zod.number().int(),
   "fuel": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "issue": zod.string().nullable(),
   "lastVisit": zod.string().nullable(),
-  "estimatedCost": zod.number()
+  "estimatedCost": zod.number(),
+  "nextServiceDate": zod.string().nullable(),
+  "nextServiceMileage": zod.number().int().nullable()
 })
 
 
@@ -112,6 +162,8 @@ export const GetVehicleResponse = zod.object({
   "id": zod.number().int(),
   "customerId": zod.number().int(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "make": zod.string(),
   "model": zod.string(),
   "year": zod.number().int(),
@@ -119,10 +171,12 @@ export const GetVehicleResponse = zod.object({
   "vin": zod.string(),
   "mileage": zod.number().int(),
   "fuel": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "issue": zod.string().nullable(),
   "lastVisit": zod.string().nullable(),
-  "estimatedCost": zod.number()
+  "estimatedCost": zod.number(),
+  "nextServiceDate": zod.string().nullable(),
+  "nextServiceMileage": zod.number().int().nullable()
 })
 
 
@@ -135,6 +189,7 @@ export const UpdateVehicleParams = zod.object({
 
 export const UpdateVehicleBody = zod.object({
   "customerId": zod.number().int().optional(),
+  "technicianId": zod.number().int().nullish(),
   "make": zod.string().optional(),
   "model": zod.string().optional(),
   "year": zod.number().int().optional(),
@@ -142,15 +197,19 @@ export const UpdateVehicleBody = zod.object({
   "vin": zod.string().optional(),
   "mileage": zod.number().int().optional(),
   "fuel": zod.string().optional(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']).optional(),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']).optional(),
   "issue": zod.string().nullish(),
-  "estimatedCost": zod.number().optional()
+  "estimatedCost": zod.number().optional(),
+  "nextServiceDate": zod.string().nullish(),
+  "nextServiceMileage": zod.number().int().nullish()
 })
 
 export const UpdateVehicleResponse = zod.object({
   "id": zod.number().int(),
   "customerId": zod.number().int(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "make": zod.string(),
   "model": zod.string(),
   "year": zod.number().int(),
@@ -158,10 +217,12 @@ export const UpdateVehicleResponse = zod.object({
   "vin": zod.string(),
   "mileage": zod.number().int(),
   "fuel": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "issue": zod.string().nullable(),
   "lastVisit": zod.string().nullable(),
-  "estimatedCost": zod.number()
+  "estimatedCost": zod.number(),
+  "nextServiceDate": zod.string().nullable(),
+  "nextServiceMileage": zod.number().int().nullable()
 })
 
 
@@ -211,6 +272,124 @@ export const CreateCustomerResponse = zod.object({
 
 
 /**
+ * @summary List technicians
+ */
+export const ListTechniciansResponseItem = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string().nullable(),
+  "specialization": zod.string().nullable(),
+  "active": zod.boolean(),
+  "activeVehicleCount": zod.number().int(),
+  "bayId": zod.number().int().nullable(),
+  "bayName": zod.string().nullable()
+})
+export const ListTechniciansResponse = zod.array(ListTechniciansResponseItem)
+
+
+/**
+ * @summary Add a technician
+ */
+
+
+
+export const CreateTechnicianBody = zod.object({
+  "name": zod.string().min(1),
+  "phone": zod.string().nullish(),
+  "specialization": zod.string().nullish(),
+  "active": zod.boolean().optional(),
+  "bayId": zod.number().int().nullish()
+})
+
+export const CreateTechnicianResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string().nullable(),
+  "specialization": zod.string().nullable(),
+  "active": zod.boolean(),
+  "activeVehicleCount": zod.number().int(),
+  "bayId": zod.number().int().nullable(),
+  "bayName": zod.string().nullable()
+})
+
+
+/**
+ * @summary Update a technician
+ */
+export const UpdateTechnicianParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+
+
+
+export const UpdateTechnicianBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "phone": zod.string().nullish(),
+  "specialization": zod.string().nullish(),
+  "active": zod.boolean().optional(),
+  "bayId": zod.number().int().nullish()
+})
+
+export const UpdateTechnicianResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "phone": zod.string().nullable(),
+  "specialization": zod.string().nullable(),
+  "active": zod.boolean(),
+  "activeVehicleCount": zod.number().int(),
+  "bayId": zod.number().int().nullable(),
+  "bayName": zod.string().nullable()
+})
+
+
+/**
+ * @summary Delete a technician
+ */
+export const DeleteTechnicianParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteTechnicianResponse = zod.void()
+
+
+/**
+ * @summary List work bays/lifts
+ */
+export const ListBaysResponseItem = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string()
+})
+export const ListBaysResponse = zod.array(ListBaysResponseItem)
+
+
+/**
+ * @summary Add a work bay/lift
+ */
+
+
+
+export const CreateBayBody = zod.object({
+  "name": zod.string().min(1)
+})
+
+export const CreateBayResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string()
+})
+
+
+/**
+ * @summary Remove a work bay/lift
+ */
+export const DeleteBayParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteBayResponse = zod.void()
+
+
+/**
  * @summary List service visits
  */
 export const ListServiceVisitsResponseItem = zod.object({
@@ -218,10 +397,26 @@ export const ListServiceVisitsResponseItem = zod.object({
   "vehicleId": zod.number().int(),
   "vehicleLabel": zod.string(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "issue": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "date": zod.string(),
+  "total": zod.number(),
+  "laborHours": zod.number(),
+  "checklist": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "checked": zod.boolean()
+})),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
   "total": zod.number()
+}))
 })
 export const ListServiceVisitsResponse = zod.array(ListServiceVisitsResponseItem)
 
@@ -229,12 +424,22 @@ export const ListServiceVisitsResponse = zod.array(ListServiceVisitsResponseItem
 /**
  * @summary Add a service visit
  */
+
+
+
 export const CreateServiceVisitBody = zod.object({
   "vehicleId": zod.number().int(),
+  "technicianId": zod.number().int().nullish(),
   "issue": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "date": zod.string(),
-  "total": zod.number()
+  "laborHours": zod.number().optional(),
+  "items": zod.array(zod.object({
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number()
+})).min(1)
 })
 
 export const CreateServiceVisitResponse = zod.object({
@@ -242,11 +447,160 @@ export const CreateServiceVisitResponse = zod.object({
   "vehicleId": zod.number().int(),
   "vehicleLabel": zod.string(),
   "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
   "issue": zod.string(),
-  "status": zod.enum(['in_service', 'ready', 'waiting_parts', 'completed']),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
   "date": zod.string(),
+  "total": zod.number(),
+  "laborHours": zod.number(),
+  "checklist": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "checked": zod.boolean()
+})),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
   "total": zod.number()
+}))
 })
+
+
+/**
+ * @summary Update a service visit (status, technician, labor hours, checklist)
+ */
+export const UpdateServiceVisitParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const UpdateServiceVisitBody = zod.object({
+  "technicianId": zod.number().int().nullish(),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']).optional(),
+  "laborHours": zod.number().optional(),
+  "checklist": zod.array(zod.object({
+  "key": zod.string(),
+  "checked": zod.boolean()
+})).optional()
+})
+
+export const UpdateServiceVisitResponse = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "customerName": zod.string(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
+  "issue": zod.string(),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
+  "date": zod.string(),
+  "total": zod.number(),
+  "laborHours": zod.number(),
+  "checklist": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "checked": zod.boolean()
+})),
+  "items": zod.array(zod.object({
+  "id": zod.number().int(),
+  "type": zod.enum(['part', 'labor']),
+  "description": zod.string(),
+  "quantity": zod.number(),
+  "unitPrice": zod.number(),
+  "total": zod.number()
+}))
+})
+
+
+/**
+ * @summary List appointments
+ */
+export const ListAppointmentsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "customerId": zod.number().int(),
+  "customerName": zod.string(),
+  "vehicleId": zod.number().int().nullable(),
+  "vehicleLabel": zod.string().nullable(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
+  "scheduledAt": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']),
+  "notes": zod.string().nullable()
+})
+export const ListAppointmentsResponse = zod.array(ListAppointmentsResponseItem)
+
+
+/**
+ * @summary Schedule an appointment
+ */
+export const CreateAppointmentBody = zod.object({
+  "customerId": zod.number().int(),
+  "vehicleId": zod.number().int().nullish(),
+  "technicianId": zod.number().int().nullish(),
+  "scheduledAt": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']).optional(),
+  "notes": zod.string().nullish()
+})
+
+export const CreateAppointmentResponse = zod.object({
+  "id": zod.number().int(),
+  "customerId": zod.number().int(),
+  "customerName": zod.string(),
+  "vehicleId": zod.number().int().nullable(),
+  "vehicleLabel": zod.string().nullable(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
+  "scheduledAt": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']),
+  "notes": zod.string().nullable()
+})
+
+
+/**
+ * @summary Update an appointment
+ */
+export const UpdateAppointmentParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const UpdateAppointmentBody = zod.object({
+  "vehicleId": zod.number().int().nullish(),
+  "technicianId": zod.number().int().nullish(),
+  "scheduledAt": zod.string().optional(),
+  "reason": zod.string().optional(),
+  "status": zod.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']).optional(),
+  "notes": zod.string().nullish()
+})
+
+export const UpdateAppointmentResponse = zod.object({
+  "id": zod.number().int(),
+  "customerId": zod.number().int(),
+  "customerName": zod.string(),
+  "vehicleId": zod.number().int().nullable(),
+  "vehicleLabel": zod.string().nullable(),
+  "technicianId": zod.number().int().nullable(),
+  "technicianName": zod.string().nullable(),
+  "scheduledAt": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['scheduled', 'confirmed', 'completed', 'cancelled', 'no_show']),
+  "notes": zod.string().nullable()
+})
+
+
+/**
+ * @summary Cancel/delete an appointment
+ */
+export const DeleteAppointmentParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteAppointmentResponse = zod.void()
 
 
 /**
@@ -265,6 +619,8 @@ export const ListEstimatesResponseItem = zod.object({
   "subtotal": zod.number(),
   "vat": zod.number(),
   "total": zod.number(),
+  "signatureDataUrl": zod.string().nullable(),
+  "signedAt": zod.string().nullable(),
   "items": zod.array(zod.object({
   "id": zod.number().int(),
   "type": zod.enum(['part', 'labor']),
@@ -310,6 +666,8 @@ export const CreateEstimateResponse = zod.object({
   "subtotal": zod.number(),
   "vat": zod.number(),
   "total": zod.number(),
+  "signatureDataUrl": zod.string().nullable(),
+  "signedAt": zod.string().nullable(),
   "items": zod.array(zod.object({
   "id": zod.number().int(),
   "type": zod.enum(['part', 'labor']),
@@ -341,6 +699,8 @@ export const GetEstimateResponse = zod.object({
   "subtotal": zod.number(),
   "vat": zod.number(),
   "total": zod.number(),
+  "signatureDataUrl": zod.string().nullable(),
+  "signedAt": zod.string().nullable(),
   "items": zod.array(zod.object({
   "id": zod.number().int(),
   "type": zod.enum(['part', 'labor']),
@@ -360,7 +720,8 @@ export const UpdateEstimateParams = zod.object({
 })
 
 export const UpdateEstimateBody = zod.object({
-  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced'])
+  "status": zod.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced']),
+  "signatureDataUrl": zod.string().nullish()
 })
 
 export const UpdateEstimateResponse = zod.object({
@@ -376,6 +737,8 @@ export const UpdateEstimateResponse = zod.object({
   "subtotal": zod.number(),
   "vat": zod.number(),
   "total": zod.number(),
+  "signatureDataUrl": zod.string().nullable(),
+  "signedAt": zod.string().nullable(),
   "items": zod.array(zod.object({
   "id": zod.number().int(),
   "type": zod.enum(['part', 'labor']),
@@ -426,5 +789,374 @@ export const ListInvoicesResponseItem = zod.object({
   "total": zod.number()
 })
 export const ListInvoicesResponse = zod.array(ListInvoicesResponseItem)
+
+
+/**
+ * @summary Get workshop performance overview
+ */
+export const GetReportsOverviewResponse = zod.object({
+  "totalRevenue": zod.number(),
+  "totalVisits": zod.number().int(),
+  "avgTicket": zod.number(),
+  "activeCustomers": zod.number().int(),
+  "monthlyRevenue": zod.array(zod.object({
+  "month": zod.string(),
+  "total": zod.number()
+})),
+  "topIssues": zod.array(zod.object({
+  "issue": zod.string(),
+  "count": zod.number().int()
+})),
+  "topCustomers": zod.array(zod.object({
+  "customerId": zod.number().int(),
+  "customerName": zod.string(),
+  "visitCount": zod.number().int(),
+  "totalSpent": zod.number()
+})),
+  "technicianPerformance": zod.array(zod.object({
+  "technicianId": zod.number().int(),
+  "technicianName": zod.string(),
+  "visitCount": zod.number().int(),
+  "totalRevenue": zod.number()
+}))
+})
+
+
+/**
+ * @summary Get workshop settings
+ */
+export const GetSettingsResponse = zod.object({
+  "locale": zod.enum(['ro', 'en', 'it']),
+  "currency": zod.enum(['RON', 'EUR', 'GBP']),
+  "name": zod.string(),
+  "address": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "taxId": zod.string().nullable(),
+  "openTime": zod.string(),
+  "closeTime": zod.string(),
+  "vatRate": zod.number().int(),
+  "reminderDays": zod.number().int(),
+  "reminderMileage": zod.number().int(),
+  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red'])
+})
+
+
+/**
+ * @summary Update workshop settings
+ */
+export const UpdateSettingsBody = zod.object({
+  "locale": zod.enum(['ro', 'en', 'it']).optional(),
+  "currency": zod.enum(['RON', 'EUR', 'GBP']).optional(),
+  "name": zod.string().optional(),
+  "address": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "taxId": zod.string().nullish(),
+  "openTime": zod.string().optional(),
+  "closeTime": zod.string().optional(),
+  "vatRate": zod.number().int().optional(),
+  "reminderDays": zod.number().int().optional(),
+  "reminderMileage": zod.number().int().optional(),
+  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red']).optional()
+})
+
+export const UpdateSettingsResponse = zod.object({
+  "locale": zod.enum(['ro', 'en', 'it']),
+  "currency": zod.enum(['RON', 'EUR', 'GBP']),
+  "name": zod.string(),
+  "address": zod.string().nullable(),
+  "phone": zod.string().nullable(),
+  "taxId": zod.string().nullable(),
+  "openTime": zod.string(),
+  "closeTime": zod.string(),
+  "vatRate": zod.number().int(),
+  "reminderDays": zod.number().int(),
+  "reminderMileage": zod.number().int(),
+  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red'])
+})
+
+
+/**
+ * @summary Get the signed-in user's role and permissions
+ */
+export const GetMeResponse = zod.object({
+  "id": zod.number().int(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie']),
+  "permissions": zod.object({
+  "dashboard": zod.boolean(),
+  "vehicles": zod.boolean(),
+  "customers": zod.boolean(),
+  "technicians": zod.boolean(),
+  "appointments": zod.boolean(),
+  "serviceVisits": zod.boolean(),
+  "billing": zod.boolean(),
+  "reports": zod.boolean(),
+  "settings": zod.boolean(),
+  "team": zod.boolean(),
+  "inventory": zod.boolean()
+})
+})
+
+
+/**
+ * @summary List team members
+ */
+export const ListTeamMembersResponseItem = zod.object({
+  "id": zod.number().int(),
+  "clerkUserId": zod.string().nullable(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie']),
+  "active": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListTeamMembersResponse = zod.array(ListTeamMembersResponseItem)
+
+
+/**
+ * @summary Invite a team member
+ */
+export const InviteTeamMemberBody = zod.object({
+  "email": zod.string(),
+  "name": zod.string().nullish(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie'])
+})
+
+export const InviteTeamMemberResponse = zod.object({
+  "id": zod.number().int(),
+  "clerkUserId": zod.string().nullable(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie']),
+  "active": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update a team member
+ */
+export const UpdateTeamMemberParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const UpdateTeamMemberBody = zod.object({
+  "name": zod.string().nullish(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie']).optional(),
+  "active": zod.boolean().optional()
+})
+
+export const UpdateTeamMemberResponse = zod.object({
+  "id": zod.number().int(),
+  "clerkUserId": zod.string().nullable(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie']),
+  "active": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Remove a team member
+ */
+export const RemoveTeamMemberParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const RemoveTeamMemberResponse = zod.void()
+
+
+/**
+ * @summary List photos for a service visit
+ */
+export const ListServiceVisitPhotosParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const ListServiceVisitPhotosResponseItem = zod.object({
+  "id": zod.number().int(),
+  "serviceVisitId": zod.number().int(),
+  "dataUrl": zod.string(),
+  "caption": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const ListServiceVisitPhotosResponse = zod.array(ListServiceVisitPhotosResponseItem)
+
+
+/**
+ * @summary Add a photo to a service visit
+ */
+export const AddServiceVisitPhotoParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const AddServiceVisitPhotoBody = zod.object({
+  "dataUrl": zod.string(),
+  "caption": zod.string().nullish()
+})
+
+export const AddServiceVisitPhotoResponse = zod.object({
+  "id": zod.number().int(),
+  "serviceVisitId": zod.number().int(),
+  "dataUrl": zod.string(),
+  "caption": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Remove a service visit photo
+ */
+export const RemoveServiceVisitPhotoParams = zod.object({
+  "photoId": zod.coerce.number().int()
+})
+
+export const RemoveServiceVisitPhotoResponse = zod.void()
+
+
+/**
+ * @summary List recent activity log entries
+ */
+export const ListActivityLogResponseItem = zod.object({
+  "id": zod.number().int(),
+  "actorEmail": zod.string(),
+  "actorName": zod.string().nullable(),
+  "action": zod.string(),
+  "entityType": zod.string(),
+  "entityId": zod.number().int().nullable(),
+  "description": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListActivityLogResponse = zod.array(ListActivityLogResponseItem)
+
+
+/**
+ * @summary List parts inventory
+ */
+export const ListPartsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "sku": zod.string().nullable(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+export const ListPartsResponse = zod.array(ListPartsResponseItem)
+
+
+/**
+ * @summary Add a part to inventory
+ */
+
+
+
+export const CreatePartBody = zod.object({
+  "name": zod.string().min(1),
+  "sku": zod.string().nullish(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+
+export const CreatePartResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "sku": zod.string().nullable(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+
+
+/**
+ * @summary Update a part
+ */
+export const UpdatePartParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+
+
+
+export const UpdatePartBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "sku": zod.string().nullish(),
+  "quantity": zod.number().int().optional(),
+  "reorderThreshold": zod.number().int().optional(),
+  "unitPrice": zod.number().optional()
+})
+
+export const UpdatePartResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "sku": zod.string().nullable(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+
+
+/**
+ * @summary Remove a part
+ */
+export const DeletePartParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeletePartResponse = zod.void()
+
+
+/**
+ * @summary Get or create the public portal share token for a customer
+ */
+export const GetCustomerShareLinkParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const GetCustomerShareLinkResponse = zod.object({
+  "token": zod.string()
+})
+
+
+/**
+ * @summary Get a customer's read-only portal view (no authentication required)
+ */
+export const GetPublicPortalParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const GetPublicPortalResponse = zod.object({
+  "customerName": zod.string(),
+  "workshopName": zod.string(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.number().int(),
+  "make": zod.string(),
+  "model": zod.string(),
+  "year": zod.number().int(),
+  "plate": zod.string(),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
+  "mileage": zod.number().int(),
+  "nextServiceDate": zod.string().nullable(),
+  "nextServiceMileage": zod.number().int().nullable(),
+  "visits": zod.array(zod.object({
+  "date": zod.string(),
+  "issue": zod.string(),
+  "status": zod.enum(['received', 'diagnosis', 'awaiting_approval', 'in_service', 'waiting_parts', 'quality_check', 'ready', 'completed']),
+  "total": zod.number()
+}))
+}))
+})
+
+
+/**
+ * @summary Send service reminder emails to customers currently due, right now
+ */
+export const SendRemindersResponse = zod.object({
+  "total": zod.number().int(),
+  "sent": zod.number().int(),
+  "skippedNoEmail": zod.number().int()
+})
 
 

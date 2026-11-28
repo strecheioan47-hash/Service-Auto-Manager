@@ -5,6 +5,8 @@
  * Service Auto Manager API
  * OpenAPI spec version: 0.1.0
  */
+import type { Appointment } from './appointment';
+import type { ServiceReminder } from './serviceReminder';
 import type { ServiceVisit } from './serviceVisit';
 
 export interface Dashboard {
@@ -14,4 +16,6 @@ export interface Dashboard {
   openIssues: number;
   monthlyRevenue: number;
   recentVisits: ServiceVisit[];
+  upcomingServices: ServiceReminder[];
+  todayAppointments: Appointment[];
 }

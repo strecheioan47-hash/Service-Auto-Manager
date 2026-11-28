@@ -6,6 +6,7 @@ import {
   pgTable,
   serial,
   text,
+  timestamp,
 } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
 import { vehiclesTable } from "./garage";
@@ -22,6 +23,8 @@ export const estimatesTable = pgTable("estimates", {
   subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull().default("0"),
   vat: numeric("vat", { precision: 10, scale: 2 }).notNull().default("0"),
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
+  signatureDataUrl: text("signature_data_url"),
+  signedAt: timestamp("signed_at", { mode: "string" }),
 });
 
 export const estimateItemsTable = pgTable("estimate_items", {

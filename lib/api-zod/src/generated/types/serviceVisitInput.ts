@@ -6,11 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ServiceVisitInputStatus } from './serviceVisitInputStatus';
+import type { ServiceVisitItemInput } from './serviceVisitItemInput';
 
 export interface ServiceVisitInput {
   vehicleId: number;
+  /** @nullable */
+  technicianId?: number | null;
   issue: string;
   status: ServiceVisitInputStatus;
   date: string;
-  total: number;
+  laborHours?: number;
+  /** @minItems 1 */
+  items: ServiceVisitItemInput[];
 }
