@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   AddServiceVisitPhotoBody,
@@ -48,7 +48,8 @@ import {
 import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
 import { logActivity } from "../lib/logActivity";
-import { getOrCreateWorkshopSettings } from "../lib/workshopSettings";
+import { getWorkshopSettings } from "../lib/workshopSettings";
+import { firstForeignReference, workshopIdOf } from "../lib/tenant";
 import { defaultChecklist, withChecklistLabels } from "../lib/checklist";
 import { sendEmail } from "../lib/email";
 import { randomUUID } from "node:crypto";
@@ -94,22 +95,26 @@ const visitSelect = {
   checklist: serviceVisitsTable.checklist,
 };
 
-function vehiclesWithTechnicianQuery() {
+function vehiclesWithTechnicianQuery(workshopId: number, ...conditions: (SQL | undefined)[]) {
   return db
     .select(vehicleSelect)
     .from(vehiclesTable)
     .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
-    .leftJoin(techniciansTable, eq(vehiclesTable.technicianId, techniciansTable.id));
+    .leftJoin(techniciansTable, eq(vehiclesTable.technicianId, techniciansTable.id))
+    .where(and(eq(vehiclesTable.workshopId, workshopId), ...conditions));
 }
 
-function visitsWithTechnicianQuery() {
+function visitsWithTechnicianQuery(workshopId: number, ...conditions: (SQL | undefined)[]) {
   return db
     .select(visitSelect)
     .from(serviceVisitsTable)
     .innerJoin(vehiclesTable, eq(serviceVisitsTable.vehicleId, vehiclesTable.id))
     .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
-    .leftJoin(techniciansTable, eq(serviceVisitsTable.technicianId, techniciansTable.id));
+    .leftJoin(techniciansTable, eq(serviceVisitsTable.technicianId, techniciansTable.id))
+    .where(and(eq(serviceVisitsTable.workshopId, workshopId), ...conditions));
 }
+
+const crossWorkshop = (label: string) => ({ error: `Referință invalidă: ${label} nu aparține atelierului tău.` });
 
 async function getServiceVisitItems(visitId: number) {
   const items = await db
@@ -145,13 +150,14 @@ async function withVisitItems<
 }
 
 router.get("/dashboard", requirePermission("dashboard"), async (req, res): Promise<void> => {
-  const vehicles = await vehiclesWithTechnicianQuery();
-  const rawVisits = await visitsWithTechnicianQuery()
+  const wid = workshopIdOf(req);
+  const vehicles = await vehiclesWithTechnicianQuery(wid);
+  const rawVisits = await visitsWithTechnicianQuery(wid)
     .orderBy(desc(serviceVisitsTable.serviceDate))
     .limit(5);
   const recentVisits = await Promise.all(rawVisits.map((visit) => withVisitItems(visit)));
 
-  const workshopSettings = await getOrCreateWorkshopSettings();
+  const workshopSettings = await getWorkshopSettings(wid);
   const now = Date.now();
   const reminderThreshold = now + workshopSettings.reminderDays * DAY_MS;
   const upcomingServices = vehicles
@@ -176,7 +182,8 @@ router.get("/dashboard", requirePermission("dashboard"), async (req, res): Promi
 
   const customerPhones = await db
     .select({ id: customersTable.id, phone: customersTable.phone })
-    .from(customersTable);
+    .from(customersTable)
+    .where(eq(customersTable.workshopId, wid));
   const phoneByCustomer = new Map(customerPhones.map((c) => [c.id, c.phone]));
   const vehicleCustomer = new Map(vehicles.map((v) => [v.id, v.customerId]));
   for (const reminder of upcomingServices) {
@@ -206,7 +213,7 @@ router.get("/dashboard", requirePermission("dashboard"), async (req, res): Promi
     .innerJoin(customersTable, eq(appointmentsTable.customerId, customersTable.id))
     .leftJoin(vehiclesTable, eq(appointmentsTable.vehicleId, vehiclesTable.id))
     .leftJoin(techniciansTable, eq(appointmentsTable.technicianId, techniciansTable.id))
-    .where(and(sql`${appointmentsTable.scheduledAt} >= ${todayStart.toISOString()}`, sql`${appointmentsTable.scheduledAt} <= ${todayEnd.toISOString()}`))
+    .where(and(eq(appointmentsTable.workshopId, wid), sql`${appointmentsTable.scheduledAt} >= ${todayStart.toISOString()}`, sql`${appointmentsTable.scheduledAt} <= ${todayEnd.toISOString()}`))
     .orderBy(appointmentsTable.scheduledAt);
 
   const data = {
@@ -225,8 +232,9 @@ router.get("/dashboard", requirePermission("dashboard"), async (req, res): Promi
 });
 
 router.post("/reminders/send", requirePermission("dashboard"), async (req, res): Promise<void> => {
-  const vehicles = await vehiclesWithTechnicianQuery();
-  const workshopSettings = await getOrCreateWorkshopSettings();
+  const wid = workshopIdOf(req);
+  const vehicles = await vehiclesWithTechnicianQuery(wid);
+  const workshopSettings = await getWorkshopSettings(wid);
   const now = Date.now();
   const reminderThreshold = now + workshopSettings.reminderDays * DAY_MS;
   const due = vehicles.filter((vehicle) => {
@@ -238,7 +246,8 @@ router.post("/reminders/send", requirePermission("dashboard"), async (req, res):
 
   const customerRows = await db
     .select({ id: customersTable.id, name: customersTable.name, email: customersTable.email })
-    .from(customersTable);
+    .from(customersTable)
+    .where(eq(customersTable.workshopId, wid));
   const customerById = new Map(customerRows.map((customer) => [customer.id, customer]));
 
   let sent = 0;
@@ -290,9 +299,7 @@ router.get("/vehicles", requirePermission("vehicles"), async (req, res): Promise
   }
   if (status && status !== "all") filters.push(eq(vehiclesTable.status, status));
 
-  const rows = await vehiclesWithTechnicianQuery()
-    .where(filters.length ? and(...filters) : undefined)
-    .orderBy(desc(vehiclesTable.id));
+  const rows = await vehiclesWithTechnicianQuery(workshopIdOf(req), ...filters).orderBy(desc(vehiclesTable.id));
 
   const data = rows.map((vehicle) => ({
     ...vehicle,
@@ -309,8 +316,18 @@ router.post("/vehicles", requirePermission("vehicles"), async (req, res): Promis
     return;
   }
 
+  const wid = workshopIdOf(req);
+  const foreign = await firstForeignReference(wid, [
+    ["clientul", customersTable, parsed.data.customerId],
+    ["tehnicianul", techniciansTable, parsed.data.technicianId],
+  ]);
+  if (foreign) {
+    res.status(400).json(crossWorkshop(foreign));
+    return;
+  }
   const [vehicle] = await db.insert(vehiclesTable).values({
     ...parsed.data,
+    workshopId: wid,
     estimatedCost: String(parsed.data.estimatedCost),
   }).returning();
   if (!vehicle) {
@@ -325,7 +342,7 @@ router.post("/vehicles", requirePermission("vehicles"), async (req, res): Promis
     description: `A adăugat autovehiculul ${vehicle.make} ${vehicle.model} (${vehicle.plate})`,
   });
 
-  const [row] = await vehiclesWithTechnicianQuery().where(eq(vehiclesTable.id, vehicle.id));
+  const [row] = await vehiclesWithTechnicianQuery(wid, eq(vehiclesTable.id, vehicle.id));
   const data = { ...row, estimatedCost: asMoney(row?.estimatedCost), lastVisit: null };
   res.status(201).json(CreateVehicleResponse.parse(data));
 });
@@ -337,7 +354,7 @@ router.get("/vehicles/:id", requirePermission("vehicles"), async (req, res): Pro
     return;
   }
 
-  const [vehicle] = await vehiclesWithTechnicianQuery().where(eq(vehiclesTable.id, params.data.id));
+  const [vehicle] = await vehiclesWithTechnicianQuery(workshopIdOf(req), eq(vehiclesTable.id, params.data.id));
   if (!vehicle) {
     res.status(404).json({ error: "Vehicle not found" });
     return;
@@ -365,6 +382,15 @@ router.patch("/vehicles/:id", requirePermission("vehicles"), async (req, res): P
     return;
   }
 
+  const wid = workshopIdOf(req);
+  const foreign = await firstForeignReference(wid, [
+    ["clientul", customersTable, body.data.customerId],
+    ["tehnicianul", techniciansTable, body.data.technicianId],
+  ]);
+  if (foreign) {
+    res.status(400).json(crossWorkshop(foreign));
+    return;
+  }
   const { estimatedCost, ...vehicleUpdate } = body.data;
   const [updated] = await db
     .update(vehiclesTable)
@@ -374,7 +400,7 @@ router.patch("/vehicles/:id", requirePermission("vehicles"), async (req, res): P
         ? { estimatedCost: String(estimatedCost) }
         : {}),
     })
-    .where(eq(vehiclesTable.id, params.data.id))
+    .where(and(eq(vehiclesTable.id, params.data.id), eq(vehiclesTable.workshopId, wid)))
     .returning();
   if (!updated) {
     res.status(404).json({ error: "Vehicle not found" });
@@ -388,7 +414,7 @@ router.patch("/vehicles/:id", requirePermission("vehicles"), async (req, res): P
     description: `A actualizat fișa autovehiculului ${updated.make} ${updated.model} (${updated.plate})`,
   });
 
-  const [vehicle] = await vehiclesWithTechnicianQuery().where(eq(vehiclesTable.id, updated.id));
+  const [vehicle] = await vehiclesWithTechnicianQuery(wid, eq(vehiclesTable.id, updated.id));
   const data = { ...vehicle, estimatedCost: asMoney(vehicle?.estimatedCost), lastVisit: null };
   res.json(UpdateVehicleResponse.parse(data));
 });
@@ -402,7 +428,7 @@ router.delete("/vehicles/:id", requirePermission("vehicles"), async (req, res): 
 
   const [deleted] = await db
     .delete(vehiclesTable)
-    .where(eq(vehiclesTable.id, params.data.id))
+    .where(and(eq(vehiclesTable.id, params.data.id), eq(vehiclesTable.workshopId, workshopIdOf(req))))
     .returning();
   if (!deleted) {
     res.status(404).json({ error: "Vehicle not found" });
@@ -417,7 +443,7 @@ router.delete("/vehicles/:id", requirePermission("vehicles"), async (req, res): 
   res.sendStatus(204);
 });
 
-router.get("/customers", requirePermission("customers"), async (_req, res): Promise<void> => {
+router.get("/customers", requirePermission("customers"), async (req, res): Promise<void> => {
   const rows = await db
     .select({
       id: customersTable.id,
@@ -428,6 +454,7 @@ router.get("/customers", requirePermission("customers"), async (_req, res): Prom
     })
     .from(customersTable)
     .leftJoin(vehiclesTable, eq(vehiclesTable.customerId, customersTable.id))
+    .where(eq(customersTable.workshopId, workshopIdOf(req)))
     .groupBy(customersTable.id)
     .orderBy(customersTable.name);
   res.json(ListCustomersResponse.parse(rows));
@@ -439,7 +466,7 @@ router.post("/customers", requirePermission("customers"), async (req, res): Prom
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [customer] = await db.insert(customersTable).values(parsed.data).returning();
+  const [customer] = await db.insert(customersTable).values({ ...parsed.data, workshopId: workshopIdOf(req) }).returning();
   if (!customer) {
     res.status(500).json({ error: "Customer could not be created" });
     return;
@@ -463,7 +490,7 @@ router.patch("/customers/:id", requirePermission("customers"), async (req, res):
   const [customer] = await db
     .update(customersTable)
     .set({ name: body.data.name, phone: body.data.phone, email: body.data.email ?? null })
-    .where(eq(customersTable.id, params.data.id))
+    .where(and(eq(customersTable.id, params.data.id), eq(customersTable.workshopId, workshopIdOf(req))))
     .returning();
   if (!customer) {
     res.status(404).json({ error: "Customer not found" });
@@ -490,7 +517,10 @@ router.delete("/customers/:id", requirePermission("customers"), async (req, res)
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const [customer] = await db.delete(customersTable).where(eq(customersTable.id, params.data.id)).returning();
+  const [customer] = await db
+    .delete(customersTable)
+    .where(and(eq(customersTable.id, params.data.id), eq(customersTable.workshopId, workshopIdOf(req))))
+    .returning();
   if (!customer) {
     res.status(404).json({ error: "Customer not found" });
     return;
@@ -513,7 +543,7 @@ router.post("/customers/:id/share-link", requirePermission("customers"), async (
   const [customer] = await db
     .select()
     .from(customersTable)
-    .where(eq(customersTable.id, params.data.id));
+    .where(and(eq(customersTable.id, params.data.id), eq(customersTable.workshopId, workshopIdOf(req))));
   if (!customer) {
     res.status(404).json({ error: "Customer not found" });
     return;
@@ -526,8 +556,8 @@ router.post("/customers/:id/share-link", requirePermission("customers"), async (
   res.json(GetCustomerShareLinkResponse.parse({ token }));
 });
 
-router.get("/service-visits", requirePermission("serviceVisits"), async (_req, res): Promise<void> => {
-  const rows = await visitsWithTechnicianQuery().orderBy(
+router.get("/service-visits", requirePermission("serviceVisits"), async (req, res): Promise<void> => {
+  const rows = await visitsWithTechnicianQuery(workshopIdOf(req)).orderBy(
     desc(serviceVisitsTable.serviceDate),
     desc(serviceVisitsTable.id),
   );
@@ -548,7 +578,17 @@ router.post("/service-visits", requirePermission("serviceVisits"), async (req, r
   }));
   const total = lineItems.reduce((sum, item) => sum + item.total, 0);
 
+  const wid = workshopIdOf(req);
+  const foreign = await firstForeignReference(wid, [
+    ["autovehiculul", vehiclesTable, parsed.data.vehicleId],
+    ["tehnicianul", techniciansTable, parsed.data.technicianId],
+  ]);
+  if (foreign) {
+    res.status(400).json(crossWorkshop(foreign));
+    return;
+  }
   const [visit] = await db.insert(serviceVisitsTable).values({
+    workshopId: wid,
     vehicleId: parsed.data.vehicleId,
     technicianId: parsed.data.technicianId ?? null,
     issue: parsed.data.issue,
@@ -574,7 +614,7 @@ router.post("/service-visits", requirePermission("serviceVisits"), async (req, r
     })),
   );
 
-  const [row] = await visitsWithTechnicianQuery().where(eq(serviceVisitsTable.id, visit.id));
+  const [row] = await visitsWithTechnicianQuery(wid, eq(serviceVisitsTable.id, visit.id));
   if (!row) {
     res.status(500).json({ error: "Service visit could not be loaded" });
     return;
@@ -600,6 +640,13 @@ router.patch("/service-visits/:id", requirePermission("serviceVisits"), async (r
     return;
   }
 
+  const wid = workshopIdOf(req);
+  const foreign = await firstForeignReference(wid, [["tehnicianul", techniciansTable, body.data.technicianId]]);
+  if (foreign) {
+    res.status(400).json(crossWorkshop(foreign));
+    return;
+  }
+
   // Read-modify-write inside one transaction with a row lock: two checklist
   // ticks sent close together would otherwise both read the old checklist and
   // the second save would silently undo the first.
@@ -607,7 +654,7 @@ router.patch("/service-visits/:id", requirePermission("serviceVisits"), async (r
     const [existing] = await tx
       .select()
       .from(serviceVisitsTable)
-      .where(eq(serviceVisitsTable.id, params.data.id))
+      .where(and(eq(serviceVisitsTable.id, params.data.id), eq(serviceVisitsTable.workshopId, wid)))
       .for("update");
     if (!existing) return undefined;
 
@@ -626,7 +673,7 @@ router.patch("/service-visits/:id", requirePermission("serviceVisits"), async (r
     const [row] = await tx
       .update(serviceVisitsTable)
       .set(updates)
-      .where(eq(serviceVisitsTable.id, params.data.id))
+      .where(and(eq(serviceVisitsTable.id, params.data.id), eq(serviceVisitsTable.workshopId, wid)))
       .returning();
     return row;
   });
@@ -642,7 +689,7 @@ router.patch("/service-visits/:id", requirePermission("serviceVisits"), async (r
     description: "A actualizat o vizită de service",
   });
 
-  const [row] = await visitsWithTechnicianQuery().where(eq(serviceVisitsTable.id, updated.id));
+  const [row] = await visitsWithTechnicianQuery(wid, eq(serviceVisitsTable.id, updated.id));
   if (!row) {
     res.status(500).json({ error: "Service visit could not be loaded" });
     return;
@@ -650,10 +697,22 @@ router.patch("/service-visits/:id", requirePermission("serviceVisits"), async (r
   res.json(UpdateServiceVisitResponse.parse(await withVisitItems(row)));
 });
 
+async function visitInWorkshop(visitId: number, workshopId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ id: serviceVisitsTable.id })
+    .from(serviceVisitsTable)
+    .where(and(eq(serviceVisitsTable.id, visitId), eq(serviceVisitsTable.workshopId, workshopId)));
+  return !!row;
+}
+
 router.get("/service-visits/:id/photos", requirePermission("serviceVisits"), async (req, res): Promise<void> => {
   const params = ListServiceVisitPhotosParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
+    return;
+  }
+  if (!(await visitInWorkshop(params.data.id, workshopIdOf(req)))) {
+    res.status(404).json({ error: "Service visit not found" });
     return;
   }
   const rows = await db
@@ -673,6 +732,10 @@ router.post("/service-visits/:id/photos", requirePermission("serviceVisits"), as
   }
   if (!body.success) {
     res.status(400).json({ error: body.error.message });
+    return;
+  }
+  if (!(await visitInWorkshop(params.data.id, workshopIdOf(req)))) {
+    res.status(404).json({ error: "Service visit not found" });
     return;
   }
   const [photo] = await db
@@ -698,7 +761,15 @@ router.delete("/service-visit-photos/:photoId", requirePermission("serviceVisits
   }
   const [deleted] = await db
     .delete(serviceVisitPhotosTable)
-    .where(eq(serviceVisitPhotosTable.id, params.data.photoId))
+    .where(
+      and(
+        eq(serviceVisitPhotosTable.id, params.data.photoId),
+        inArray(
+          serviceVisitPhotosTable.serviceVisitId,
+          db.select({ id: serviceVisitsTable.id }).from(serviceVisitsTable).where(eq(serviceVisitsTable.workshopId, workshopIdOf(req))),
+        ),
+      ),
+    )
     .returning();
   if (!deleted) {
     res.status(404).json({ error: "Photo not found" });

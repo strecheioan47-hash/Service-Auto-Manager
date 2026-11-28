@@ -643,6 +643,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TeamMember"
+  /team/accounts:
+    post:
+      operationId: createTeamAccount
+      tags: [team]
+      summary: Create a login (username + password, no email) for a worker of this workshop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamAccountInput"
+      responses:
+        "201":
+          description: Created team member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+        "400":
+          description: Invalid data (e.g. username taken, weak password)
+  /team/{id}/password:
+    post:
+      operationId: resetTeamMemberPassword
+      tags: [team]
+      summary: Set a new password for a login the admin created
+      parameters:
+        - $ref: "#/components/parameters/TeamMemberId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordReset"
+      responses:
+        "204":
+          description: Password changed
+        "400":
+          description: Not an admin-created account, or weak password
+        "404":
+          description: Team member not found
   /team/{id}:
     patch:
       operationId: updateTeamMember
@@ -1656,12 +1696,14 @@ components:
           type: boolean
     Me:
       type: object
-      required: [id, email, name, role, permissions]
+      required: [id, email, username, name, role, permissions]
       properties:
         id:
           type: integer
         email:
-          type: string
+          type: ["string", "null"]
+        username:
+          type: ["string", "null"]
         name:
           type: ["string", "null"]
         role:
@@ -1671,14 +1713,19 @@ components:
           $ref: "#/components/schemas/Permissions"
     TeamMember:
       type: object
-      required: [id, clerkUserId, email, name, role, active, createdAt]
+      required: [id, clerkUserId, email, username, managed, name, role, active, createdAt]
       properties:
         id:
           type: integer
         clerkUserId:
           type: ["string", "null"]
         email:
-          type: string
+          type: ["string", "null"]
+        username:
+          type: ["string", "null"]
+        managed:
+          type: boolean
+          description: true when the admin created this login (username + password) in the app
         name:
           type: ["string", "null"]
         role:
@@ -1699,6 +1746,30 @@ components:
         role:
           type: string
           enum: [admin, mecanic, receptie]
+    TeamAccountInput:
+      type: object
+      required: [name, username, password, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        username:
+          type: string
+          minLength: 3
+          maxLength: 40
+        password:
+          type: string
+          minLength: 8
+        role:
+          type: string
+          enum: [admin, mecanic, receptie]
+    PasswordReset:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          minLength: 8
     TeamMemberUpdate:
       type: object
       properties:

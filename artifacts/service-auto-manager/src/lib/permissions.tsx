@@ -26,12 +26,14 @@ interface PermissionsContextValue {
   can: (area: PermissionArea) => boolean;
   isLoaded: boolean;
   isError: boolean;
+  /** The admin deactivated this account (API answers 403 account_disabled). */
+  isDisabled: boolean;
 }
 
 const PermissionsContext = createContext<PermissionsContextValue | null>(null);
 
 export function PermissionsProvider({ children }: { children: React.ReactNode }) {
-  const query = useGetMe({ query: { queryKey: getGetMeQueryKey() } });
+  const query = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: (count, err) => (err as { status?: number })?.status !== 403 && count < 2 } });
   const permissions = query.data?.permissions ?? NO_ACCESS;
 
   const value: PermissionsContextValue = {
@@ -40,7 +42,8 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
     permissions,
     can: (area) => Boolean(permissions[area]),
     isLoaded: !query.isLoading,
-    isError: query.isError
+    isError: query.isError,
+    isDisabled: (query.error as { status?: number; data?: { code?: string } } | null)?.data?.code === 'account_disabled'
   };
 
   return <PermissionsContext.Provider value={value}>{children}</PermissionsContext.Provider>;

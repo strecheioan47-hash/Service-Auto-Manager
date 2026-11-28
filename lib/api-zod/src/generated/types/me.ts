@@ -10,7 +10,10 @@ import type { Permissions } from './permissions';
 
 export interface Me {
   id: number;
-  email: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  username: string | null;
   /** @nullable */
   name: string | null;
   role: MeRole;

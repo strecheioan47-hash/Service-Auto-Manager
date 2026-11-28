@@ -4,6 +4,7 @@ import { GetReportsOverviewResponse } from "@workspace/api-zod";
 import { customersTable, db, serviceVisitsTable, techniciansTable, vehiclesTable } from "@workspace/db";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
+import { workshopIdOf } from "../lib/tenant";
 
 const router: IRouter = Router();
 router.use(requireAuth);
@@ -11,7 +12,7 @@ router.use("/reports", requirePermission("reports"));
 
 const asMoney = (value: string | number | null | undefined) => Number(value ?? 0);
 
-router.get("/reports/overview", async (_req, res): Promise<void> => {
+router.get("/reports/overview", async (req, res): Promise<void> => {
   const rows = await db
     .select({
       total: serviceVisitsTable.total,
@@ -25,7 +26,8 @@ router.get("/reports/overview", async (_req, res): Promise<void> => {
     .from(serviceVisitsTable)
     .innerJoin(vehiclesTable, eq(serviceVisitsTable.vehicleId, vehiclesTable.id))
     .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
-    .leftJoin(techniciansTable, eq(serviceVisitsTable.technicianId, techniciansTable.id));
+    .leftJoin(techniciansTable, eq(serviceVisitsTable.technicianId, techniciansTable.id))
+    .where(eq(serviceVisitsTable.workshopId, workshopIdOf(req)));
 
   const visits = rows.map((row) => ({ ...row, total: asMoney(row.total) }));
 

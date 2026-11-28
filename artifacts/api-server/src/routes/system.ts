@@ -23,7 +23,8 @@ import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
 import { hasPermission } from "../lib/permissions";
 import { logActivity } from "../lib/logActivity";
-import { getOrCreateWorkshopSettings } from "../lib/workshopSettings";
+import { getWorkshopSettings } from "../lib/workshopSettings";
+import { workshopIdOf } from "../lib/tenant";
 
 const router: IRouter = Router();
 router.use(requireAuth);
@@ -49,6 +50,7 @@ type Notification = {
 router.get("/notifications", async (req, res): Promise<void> => {
   const role = req.teamMember?.role;
   const can = (area: Parameters<typeof hasPermission>[1]) => !!role && hasPermission(role, area);
+  const wid = workshopIdOf(req);
   const items: Notification[] = [];
 
   if (can("appointments")) {
@@ -67,6 +69,7 @@ router.get("/notifications", async (req, res): Promise<void> => {
       .innerJoin(customersTable, eq(appointmentsTable.customerId, customersTable.id))
       .where(
         and(
+          eq(appointmentsTable.workshopId, wid),
           gte(appointmentsTable.scheduledAt, toPgTimestamp(start)),
           lte(appointmentsTable.scheduledAt, toPgTimestamp(end)),
           notInArray(appointmentsTable.status, ["cancelled", "completed", "no_show"]),
@@ -98,7 +101,7 @@ router.get("/notifications", async (req, res): Promise<void> => {
       })
       .from(vehiclesTable)
       .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
-      .where(inArray(vehiclesTable.status, ["ready", "awaiting_approval", "waiting_parts"]));
+      .where(and(eq(vehiclesTable.workshopId, wid), inArray(vehiclesTable.status, ["ready", "awaiting_approval", "waiting_parts"])));
     for (const v of vehicles) {
       const label = `${v.make} ${v.model} (${v.plate})`;
       if (v.status === "ready") {
@@ -143,7 +146,7 @@ router.get("/notifications", async (req, res): Promise<void> => {
       })
       .from(estimatesTable)
       .innerJoin(vehiclesTable, eq(estimatesTable.vehicleId, vehiclesTable.id))
-      .where(eq(estimatesTable.status, "sent"));
+      .where(and(eq(estimatesTable.workshopId, wid), eq(estimatesTable.status, "sent")));
     for (const e of estimates) {
       items.push({
         id: `estimate-sent-${e.id}`,
@@ -157,7 +160,7 @@ router.get("/notifications", async (req, res): Promise<void> => {
   }
 
   if (can("inventory")) {
-    const parts = await db.select().from(partsInventoryTable);
+    const parts = await db.select().from(partsInventoryTable).where(eq(partsInventoryTable.workshopId, wid));
     for (const p of parts.filter((part) => part.quantity <= part.reorderThreshold)) {
       items.push({
         id: `low-stock-${p.id}-${p.quantity}`,
@@ -171,7 +174,7 @@ router.get("/notifications", async (req, res): Promise<void> => {
   }
 
   if (can("dashboard")) {
-    const settings = await getOrCreateWorkshopSettings();
+    const settings = await getWorkshopSettings(wid);
     const threshold = Date.now() + settings.reminderDays * DAY_MS;
     const vehicles = await db
       .select({
@@ -183,7 +186,8 @@ router.get("/notifications", async (req, res): Promise<void> => {
         nextServiceDate: vehiclesTable.nextServiceDate,
         nextServiceMileage: vehiclesTable.nextServiceMileage,
       })
-      .from(vehiclesTable);
+      .from(vehiclesTable)
+      .where(eq(vehiclesTable.workshopId, wid));
     for (const v of vehicles) {
       const dateDue = v.nextServiceDate ? new Date(v.nextServiceDate).getTime() <= threshold : false;
       const mileageDue = v.nextServiceMileage != null && v.nextServiceMileage - v.mileage <= settings.reminderMileage;
@@ -216,22 +220,25 @@ function toPgTimestamp(date: Date): string {
 }
 
 router.get("/backup", requirePermission("settings"), async (req, res): Promise<void> => {
+  const wid = workshopIdOf(req);
+  const visitIds = db.select({ id: serviceVisitsTable.id }).from(serviceVisitsTable).where(eq(serviceVisitsTable.workshopId, wid));
+  const estimateIds = db.select({ id: estimatesTable.id }).from(estimatesTable).where(eq(estimatesTable.workshopId, wid));
   const tables = {
-    workshop_settings: await db.select().from(workshopSettingsTable),
-    team_members: await db.select().from(teamMembersTable),
-    customers: await db.select().from(customersTable),
-    bays: await db.select().from(baysTable),
-    technicians: await db.select().from(techniciansTable),
-    vehicles: await db.select().from(vehiclesTable),
-    service_visits: await db.select().from(serviceVisitsTable),
-    service_visit_items: await db.select().from(serviceVisitItemsTable),
-    service_visit_photos: await db.select().from(serviceVisitPhotosTable),
-    appointments: await db.select().from(appointmentsTable),
-    estimates: await db.select().from(estimatesTable),
-    estimate_items: await db.select().from(estimateItemsTable),
-    invoices: await db.select().from(invoicesTable),
-    parts_inventory: await db.select().from(partsInventoryTable),
-    activity_log: await db.select().from(activityLogTable),
+    workshop_settings: await db.select().from(workshopSettingsTable).where(eq(workshopSettingsTable.id, wid)),
+    team_members: await db.select().from(teamMembersTable).where(eq(teamMembersTable.workshopId, wid)),
+    customers: await db.select().from(customersTable).where(eq(customersTable.workshopId, wid)),
+    bays: await db.select().from(baysTable).where(eq(baysTable.workshopId, wid)),
+    technicians: await db.select().from(techniciansTable).where(eq(techniciansTable.workshopId, wid)),
+    vehicles: await db.select().from(vehiclesTable).where(eq(vehiclesTable.workshopId, wid)),
+    service_visits: await db.select().from(serviceVisitsTable).where(eq(serviceVisitsTable.workshopId, wid)),
+    service_visit_items: await db.select().from(serviceVisitItemsTable).where(inArray(serviceVisitItemsTable.serviceVisitId, visitIds)),
+    service_visit_photos: await db.select().from(serviceVisitPhotosTable).where(inArray(serviceVisitPhotosTable.serviceVisitId, visitIds)),
+    appointments: await db.select().from(appointmentsTable).where(eq(appointmentsTable.workshopId, wid)),
+    estimates: await db.select().from(estimatesTable).where(eq(estimatesTable.workshopId, wid)),
+    estimate_items: await db.select().from(estimateItemsTable).where(inArray(estimateItemsTable.estimateId, estimateIds)),
+    invoices: await db.select().from(invoicesTable).where(eq(invoicesTable.workshopId, wid)),
+    parts_inventory: await db.select().from(partsInventoryTable).where(eq(partsInventoryTable.workshopId, wid)),
+    activity_log: await db.select().from(activityLogTable).where(eq(activityLogTable.workshopId, wid)),
   };
   await logActivity(req, {
     action: "exported",

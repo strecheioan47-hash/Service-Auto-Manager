@@ -27,7 +27,8 @@ import {
 import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
 import { logActivity } from "../lib/logActivity";
-import { getOrCreateWorkshopSettings } from "../lib/workshopSettings";
+import { getWorkshopSettings } from "../lib/workshopSettings";
+import { firstForeignReference, workshopIdOf } from "../lib/tenant";
 
 const router: IRouter = Router();
 router.use(requireAuth);
@@ -66,13 +67,13 @@ const invoiceSelect = {
   total: invoicesTable.total,
 };
 
-async function getEstimateRecord(id: number) {
+async function getEstimateRecord(id: number, workshopId: number) {
   const [estimate] = await db
     .select(estimateBaseSelect)
     .from(estimatesTable)
     .innerJoin(vehiclesTable, eq(estimatesTable.vehicleId, vehiclesTable.id))
     .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
-    .where(eq(estimatesTable.id, id));
+    .where(and(eq(estimatesTable.id, id), eq(estimatesTable.workshopId, workshopId)));
   if (!estimate) return undefined;
 
   const items = await db
@@ -102,17 +103,19 @@ async function getEstimateRecord(id: number) {
   };
 }
 
-router.get("/estimates", async (_req, res): Promise<void> => {
+router.get("/estimates", async (req, res): Promise<void> => {
+  const wid = workshopIdOf(req);
   const estimates = await db
     .select(estimateBaseSelect)
     .from(estimatesTable)
     .innerJoin(vehiclesTable, eq(estimatesTable.vehicleId, vehiclesTable.id))
     .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
+    .where(eq(estimatesTable.workshopId, wid))
     .orderBy(desc(estimatesTable.id));
 
   const data = await Promise.all(
     estimates.map(async (estimate) => {
-      const record = await getEstimateRecord(estimate.id);
+      const record = await getEstimateRecord(estimate.id, wid);
       return record;
     }),
   );
@@ -131,12 +134,18 @@ router.post("/estimates", async (req, res): Promise<void> => {
     total: item.quantity * item.unitPrice,
   }));
   const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-  const workshopSettings = await getOrCreateWorkshopSettings();
+  const wid = workshopIdOf(req);
+  if (await firstForeignReference(wid, [["autovehiculul", vehiclesTable, parsed.data.vehicleId]])) {
+    res.status(400).json({ error: "Referință invalidă: autovehiculul nu aparține atelierului tău." });
+    return;
+  }
+  const workshopSettings = await getWorkshopSettings(wid);
   const vat = Math.round(subtotal * (workshopSettings.vatRate / 100) * 100) / 100;
   const total = subtotal + vat;
   const [estimate] = await db
     .insert(estimatesTable)
     .values({
+      workshopId: wid,
       vehicleId: parsed.data.vehicleId,
       issue: parsed.data.issue,
       status: parsed.data.status,
@@ -164,7 +173,7 @@ router.post("/estimates", async (req, res): Promise<void> => {
     })),
   );
 
-  const record = await getEstimateRecord(estimate.id);
+  const record = await getEstimateRecord(estimate.id, wid);
   await logActivity(req, {
     action: "created",
     entityType: "estimate",
@@ -180,7 +189,7 @@ router.get("/estimates/:id", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const record = await getEstimateRecord(params.data.id);
+  const record = await getEstimateRecord(params.data.id, workshopIdOf(req));
   if (!record) {
     res.status(404).json({ error: "Estimate not found" });
     return;
@@ -200,6 +209,7 @@ router.patch("/estimates/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  const wid = workshopIdOf(req);
   const [updated] = await db
     .update(estimatesTable)
     .set({
@@ -208,7 +218,7 @@ router.patch("/estimates/:id", async (req, res): Promise<void> => {
         ? { signatureDataUrl: body.data.signatureDataUrl, signedAt: body.data.signatureDataUrl ? new Date().toISOString() : null }
         : {}),
     })
-    .where(eq(estimatesTable.id, params.data.id))
+    .where(and(eq(estimatesTable.id, params.data.id), eq(estimatesTable.workshopId, wid)))
     .returning();
   if (!updated) {
     res.status(404).json({ error: "Estimate not found" });
@@ -220,7 +230,7 @@ router.patch("/estimates/:id", async (req, res): Promise<void> => {
     entityId: updated.id,
     description: `A schimbat statusul devizului DV-${String(updated.id).padStart(4, "0")} în ${updated.status}`,
   });
-  res.json(UpdateEstimateResponse.parse(await getEstimateRecord(updated.id)));
+  res.json(UpdateEstimateResponse.parse(await getEstimateRecord(updated.id, wid)));
 });
 
 router.post("/estimates/:id/invoice", async (req, res): Promise<void> => {
@@ -229,7 +239,8 @@ router.post("/estimates/:id/invoice", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const estimate = await getEstimateRecord(params.data.id);
+  const wid = workshopIdOf(req);
+  const estimate = await getEstimateRecord(params.data.id, wid);
   if (!estimate) {
     res.status(404).json({ error: "Estimate not found" });
     return;
@@ -239,19 +250,37 @@ router.post("/estimates/:id/invoice", async (req, res): Promise<void> => {
   const due = new Date();
   due.setDate(due.getDate() + 30);
   const dueDate = due.toISOString().slice(0, 10);
-  const [invoice] = await db
-    .insert(invoicesTable)
-    .values({
-      estimateId: estimate.id,
-      invoiceNumber: `FA-${new Date().getFullYear()}-${String(estimate.id).padStart(4, "0")}`,
-      status: "issued",
-      issueDate,
-      dueDate,
-      subtotal: String(estimate.subtotal),
-      vat: String(estimate.vat),
-      total: String(estimate.total),
-    })
-    .returning();
+  const year = new Date().getFullYear();
+  // Invoice numbers run per workshop and per year (FA-2026-0001, 0002, …).
+  // The advisory lock keeps two simultaneous invoices from getting the same number.
+  const invoice = await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('invoice-number'), ${wid})`);
+    const [already] = await tx.select({ id: invoicesTable.id }).from(invoicesTable).where(eq(invoicesTable.estimateId, estimate.id));
+    if (already) return "duplicate" as const;
+    const [{ count }] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(invoicesTable)
+      .where(and(eq(invoicesTable.workshopId, wid), sql`extract(year from ${invoicesTable.issueDate}) = ${year}`));
+    const [row] = await tx
+      .insert(invoicesTable)
+      .values({
+        workshopId: wid,
+        estimateId: estimate.id,
+        invoiceNumber: `FA-${year}-${String(count + 1).padStart(4, "0")}`,
+        status: "issued",
+        issueDate,
+        dueDate,
+        subtotal: String(estimate.subtotal),
+        vat: String(estimate.vat),
+        total: String(estimate.total),
+      })
+      .returning();
+    return row;
+  });
+  if (invoice === "duplicate") {
+    res.status(409).json({ error: "Pentru acest deviz există deja o factură." });
+    return;
+  }
 
   if (!invoice) {
     res.status(500).json({ error: "Invoice could not be created" });
@@ -260,7 +289,7 @@ router.post("/estimates/:id/invoice", async (req, res): Promise<void> => {
   await db
     .update(estimatesTable)
     .set({ status: "invoiced" })
-    .where(eq(estimatesTable.id, estimate.id));
+    .where(and(eq(estimatesTable.id, estimate.id), eq(estimatesTable.workshopId, wid)));
 
   await logActivity(req, {
     action: "created",
@@ -298,7 +327,7 @@ router.patch("/invoices/:id", async (req, res): Promise<void> => {
   const [updated] = await db
     .update(invoicesTable)
     .set({ status: body.data.status })
-    .where(eq(invoicesTable.id, params.data.id))
+    .where(and(eq(invoicesTable.id, params.data.id), eq(invoicesTable.workshopId, workshopIdOf(req))))
     .returning();
   if (!updated) {
     res.status(404).json({ error: "Invoice not found" });
@@ -327,13 +356,14 @@ router.patch("/invoices/:id", async (req, res): Promise<void> => {
   );
 });
 
-router.get("/invoices", async (_req, res): Promise<void> => {
+router.get("/invoices", async (req, res): Promise<void> => {
   const invoices = await db
     .select(invoiceSelect)
     .from(invoicesTable)
     .innerJoin(estimatesTable, eq(invoicesTable.estimateId, estimatesTable.id))
     .innerJoin(vehiclesTable, eq(estimatesTable.vehicleId, vehiclesTable.id))
     .innerJoin(customersTable, eq(vehiclesTable.customerId, customersTable.id))
+    .where(eq(invoicesTable.workshopId, workshopIdOf(req)))
     .orderBy(desc(invoicesTable.id));
   res.json(
     ListInvoicesResponse.parse(

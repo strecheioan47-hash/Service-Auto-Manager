@@ -42,6 +42,7 @@ import type {
   Part,
   PartInput,
   PartUpdate,
+  PasswordReset,
   PublicPortal,
   ReminderSendResult,
   ReportsOverview,
@@ -51,6 +52,7 @@ import type {
   ServiceVisitPhotoInput,
   ServiceVisitUpdate,
   ShareLink,
+  TeamAccountInput,
   TeamMember,
   TeamMemberInput,
   TeamMemberUpdate,
@@ -2898,6 +2900,149 @@ export const useInviteTeamMember = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getInviteTeamMemberMutationOptions(options));
+    }
+
+export const getCreateTeamAccountUrl = () => {
+
+
+
+
+  return `/api/team/accounts`
+}
+
+/**
+ * @summary Create a login (username + password, no email) for a worker of this workshop
+ */
+export const createTeamAccount = async (teamAccountInput: TeamAccountInput, options?: Parameters<typeof customFetch>[1]): Promise<TeamMember> => {
+
+  return customFetch<TeamMember>(getCreateTeamAccountUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(teamAccountInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTeamAccountMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeamAccount>>, TError,{data: BodyType<TeamAccountInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTeamAccount>>, TError,{data: BodyType<TeamAccountInput>}, TContext> => {
+
+const mutationKey = ['createTeamAccount'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTeamAccount>>, {data: BodyType<TeamAccountInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTeamAccount(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTeamAccountMutationResult = NonNullable<Awaited<ReturnType<typeof createTeamAccount>>>
+    export type CreateTeamAccountMutationBody = BodyType<TeamAccountInput>
+    export type CreateTeamAccountMutationError = ErrorType<void>
+
+    /**
+ * @summary Create a login (username + password, no email) for a worker of this workshop
+ */
+export const useCreateTeamAccount = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeamAccount>>, TError,{data: BodyType<TeamAccountInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTeamAccount>>,
+        TError,
+        {data: BodyType<TeamAccountInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTeamAccountMutationOptions(options));
+    }
+
+export const getResetTeamMemberPasswordUrl = (id: number,) => {
+
+
+
+
+  return `/api/team/${id}/password`
+}
+
+/**
+ * @summary Set a new password for a login the admin created
+ */
+export const resetTeamMemberPassword = async (id: number,
+    passwordReset: PasswordReset, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getResetTeamMemberPasswordUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(passwordReset)
+  }
+);}
+
+
+
+
+
+export const getResetTeamMemberPasswordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTeamMemberPassword>>, TError,{id: number;data: BodyType<PasswordReset>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetTeamMemberPassword>>, TError,{id: number;data: BodyType<PasswordReset>}, TContext> => {
+
+const mutationKey = ['resetTeamMemberPassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetTeamMemberPassword>>, {id: number;data: BodyType<PasswordReset>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  resetTeamMemberPassword(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetTeamMemberPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof resetTeamMemberPassword>>>
+    export type ResetTeamMemberPasswordMutationBody = BodyType<PasswordReset>
+    export type ResetTeamMemberPasswordMutationError = ErrorType<void>
+
+    /**
+ * @summary Set a new password for a login the admin created
+ */
+export const useResetTeamMemberPassword = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetTeamMemberPassword>>, TError,{id: number;data: BodyType<PasswordReset>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetTeamMemberPassword>>,
+        TError,
+        {id: number;data: BodyType<PasswordReset>},
+        TContext
+      > => {
+      return useMutation(getResetTeamMemberPasswordMutationOptions(options));
     }
 
 export const getUpdateTeamMemberUrl = (id: number,) => {

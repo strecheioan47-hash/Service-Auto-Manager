@@ -942,7 +942,8 @@ export const UpdateSettingsResponse = zod.object({
  */
 export const GetMeResponse = zod.object({
   "id": zod.number().int(),
-  "email": zod.string(),
+  "email": zod.string().nullable(),
+  "username": zod.string().nullable(),
   "name": zod.string().nullable(),
   "role": zod.enum(['admin', 'mecanic', 'receptie']),
   "permissions": zod.object({
@@ -967,7 +968,9 @@ export const GetMeResponse = zod.object({
 export const ListTeamMembersResponseItem = zod.object({
   "id": zod.number().int(),
   "clerkUserId": zod.string().nullable(),
-  "email": zod.string(),
+  "email": zod.string().nullable(),
+  "username": zod.string().nullable(),
+  "managed": zod.boolean().describe('true when the admin created this login (username + password) in the app'),
   "name": zod.string().nullable(),
   "role": zod.enum(['admin', 'mecanic', 'receptie']),
   "active": zod.boolean(),
@@ -988,12 +991,63 @@ export const InviteTeamMemberBody = zod.object({
 export const InviteTeamMemberResponse = zod.object({
   "id": zod.number().int(),
   "clerkUserId": zod.string().nullable(),
-  "email": zod.string(),
+  "email": zod.string().nullable(),
+  "username": zod.string().nullable(),
+  "managed": zod.boolean().describe('true when the admin created this login (username + password) in the app'),
   "name": zod.string().nullable(),
   "role": zod.enum(['admin', 'mecanic', 'receptie']),
   "active": zod.boolean(),
   "createdAt": zod.string()
 })
+
+
+/**
+ * @summary Create a login (username + password, no email) for a worker of this workshop
+ */
+
+export const createTeamAccountBodyUsernameMin = 3;
+export const createTeamAccountBodyUsernameMax = 40;
+
+export const createTeamAccountBodyPasswordMin = 8;
+
+
+
+export const CreateTeamAccountBody = zod.object({
+  "name": zod.string().min(1),
+  "username": zod.string().min(createTeamAccountBodyUsernameMin).max(createTeamAccountBodyUsernameMax),
+  "password": zod.string().min(createTeamAccountBodyPasswordMin),
+  "role": zod.enum(['admin', 'mecanic', 'receptie'])
+})
+
+export const CreateTeamAccountResponse = zod.object({
+  "id": zod.number().int(),
+  "clerkUserId": zod.string().nullable(),
+  "email": zod.string().nullable(),
+  "username": zod.string().nullable(),
+  "managed": zod.boolean().describe('true when the admin created this login (username + password) in the app'),
+  "name": zod.string().nullable(),
+  "role": zod.enum(['admin', 'mecanic', 'receptie']),
+  "active": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Set a new password for a login the admin created
+ */
+export const ResetTeamMemberPasswordParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const resetTeamMemberPasswordBodyPasswordMin = 8;
+
+
+
+export const ResetTeamMemberPasswordBody = zod.object({
+  "password": zod.string().min(resetTeamMemberPasswordBodyPasswordMin)
+})
+
+export const ResetTeamMemberPasswordResponse = zod.void()
 
 
 /**
@@ -1012,7 +1066,9 @@ export const UpdateTeamMemberBody = zod.object({
 export const UpdateTeamMemberResponse = zod.object({
   "id": zod.number().int(),
   "clerkUserId": zod.string().nullable(),
-  "email": zod.string(),
+  "email": zod.string().nullable(),
+  "username": zod.string().nullable(),
+  "managed": zod.boolean().describe('true when the admin created this login (username + password) in the app'),
   "name": zod.string().nullable(),
   "role": zod.enum(['admin', 'mecanic', 'receptie']),
   "active": zod.boolean(),

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreatePartBody,
@@ -13,6 +13,7 @@ import { db, partsInventoryTable } from "@workspace/db";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
 import { logActivity } from "../lib/logActivity";
+import { workshopIdOf } from "../lib/tenant";
 
 const router: IRouter = Router();
 router.use(requireAuth);
@@ -24,8 +25,12 @@ function serializePart(part: typeof partsInventoryTable.$inferSelect) {
   return { ...part, unitPrice: asMoney(part.unitPrice) };
 }
 
-router.get("/inventory", async (_req, res): Promise<void> => {
-  const rows = await db.select().from(partsInventoryTable).orderBy(partsInventoryTable.name);
+router.get("/inventory", async (req, res): Promise<void> => {
+  const rows = await db
+    .select()
+    .from(partsInventoryTable)
+    .where(eq(partsInventoryTable.workshopId, workshopIdOf(req)))
+    .orderBy(partsInventoryTable.name);
   res.json(ListPartsResponse.parse(rows.map(serializePart)));
 });
 
@@ -37,7 +42,7 @@ router.post("/inventory", async (req, res): Promise<void> => {
   }
   const [part] = await db
     .insert(partsInventoryTable)
-    .values({ ...parsed.data, unitPrice: String(parsed.data.unitPrice) })
+    .values({ ...parsed.data, workshopId: workshopIdOf(req), unitPrice: String(parsed.data.unitPrice) })
     .returning();
   if (!part) {
     res.status(500).json({ error: "Part could not be created" });
@@ -67,7 +72,7 @@ router.patch("/inventory/:id", async (req, res): Promise<void> => {
   const [updated] = await db
     .update(partsInventoryTable)
     .set({ ...rest, ...(unitPrice !== undefined ? { unitPrice: String(unitPrice) } : {}) })
-    .where(eq(partsInventoryTable.id, params.data.id))
+    .where(and(eq(partsInventoryTable.id, params.data.id), eq(partsInventoryTable.workshopId, workshopIdOf(req))))
     .returning();
   if (!updated) {
     res.status(404).json({ error: "Part not found" });
@@ -90,7 +95,7 @@ router.delete("/inventory/:id", async (req, res): Promise<void> => {
   }
   const [deleted] = await db
     .delete(partsInventoryTable)
-    .where(eq(partsInventoryTable.id, params.data.id))
+    .where(and(eq(partsInventoryTable.id, params.data.id), eq(partsInventoryTable.workshopId, workshopIdOf(req))))
     .returning();
   if (!deleted) {
     res.status(404).json({ error: "Part not found" });

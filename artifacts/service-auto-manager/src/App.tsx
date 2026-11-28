@@ -705,12 +705,20 @@ function Protected({ area, component: Component }: { area: PermissionArea; compo
   return <Component />;
 }
 
+function DisabledGate({ children }: { children: React.ReactNode }) {
+  const { isDisabled } = usePermissions();
+  const { t } = useSettings();
+  const { signOut } = useClerk();
+  if (!isDisabled) return <>{children}</>;
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><div className="empty-panel surface" data-testid="account-disabled" style={{ maxWidth: 460, margin: '80px auto' }}><div className="empty-icon danger"><ShieldCheck size={22} /></div><h3>{t('Contul tău a fost dezactivat')}</h3><p>{t('Administratorul atelierului ți-a oprit accesul. Dacă e o greșeală, vorbește cu el.')}</p><button className="button button-secondary" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-disabled-logout">{t('Ieșire din cont')}</button></div></div>;
+}
+
 function AuthenticatedRouter() {
   const [location] = useLocation();
   const { isLoaded, isSignedIn } = useUser();
   if (!isLoaded) return <div className="auth-loading">Se verifică sesiunea...</div>;
   if (!isSignedIn) return <Redirect to="/" />;
-  return <ErrorBoundary resetKey={location}><Shell><Switch>
+  return <DisabledGate><ErrorBoundary resetKey={location}><Shell><Switch>
     <Route path="/user-portal" component={() => <Protected area="dashboard" component={Dashboard} />} />
     <Route path="/vehicles" component={() => <Protected area="vehicles" component={Vehicles} />} />
     <Route path="/vehicles/:id" component={() => <Protected area="vehicles" component={VehicleDetail} />} />
@@ -725,7 +733,7 @@ function AuthenticatedRouter() {
     <Route path="/team" component={() => <Protected area="team" component={Team} />} />
     <Route path="/activity-log" component={() => <Protected area="reports" component={ActivityLog} />} />
     <Route component={NotFound} />
-  </Switch></Shell></ErrorBoundary>;
+  </Switch></Shell></ErrorBoundary></DisabledGate>;
 }
 
 function ClerkProviderWithRoutes() {

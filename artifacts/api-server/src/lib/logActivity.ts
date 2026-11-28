@@ -9,8 +9,9 @@ export async function logActivity(
   if (!actor) return;
   try {
     await db.insert(activityLogTable).values({
-      actorEmail: actor.email,
-      actorName: actor.name,
+      workshopId: actor.workshopId,
+      actorEmail: actor.email ?? actor.username ?? "",
+      actorName: actor.name ?? actor.username ?? actor.email,
       action: params.action,
       entityType: params.entityType,
       entityId: params.entityId ?? null,

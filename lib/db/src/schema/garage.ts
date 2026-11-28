@@ -2,6 +2,7 @@ import { createInsertSchema } from "drizzle-zod";
 import {
   boolean,
   date,
+  index,
   integer,
   jsonb,
   numeric,
@@ -10,32 +11,37 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import { workshopId } from "./tenant";
 import { z } from "zod/v4";
 
 export const customersTable = pgTable("customers", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   name: text("name").notNull(),
   phone: text("phone").notNull(),
   email: text("email"),
   shareToken: text("share_token"),
-});
+}, (t) => [index("customers_workshop_id_idx").on(t.workshopId)]);
 
 export const baysTable = pgTable("bays", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   name: text("name").notNull(),
-});
+}, (t) => [index("bays_workshop_id_idx").on(t.workshopId)]);
 
 export const techniciansTable = pgTable("technicians", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   name: text("name").notNull(),
   phone: text("phone"),
   specialization: text("specialization"),
   active: boolean("active").notNull().default(true),
   bayId: integer("bay_id").references(() => baysTable.id, { onDelete: "set null" }),
-});
+}, (t) => [index("technicians_workshop_id_idx").on(t.workshopId)]);
 
 export const vehiclesTable = pgTable("vehicles", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   customerId: integer("customer_id")
     .notNull()
     .references(() => customersTable.id, { onDelete: "cascade" }),
@@ -56,12 +62,13 @@ export const vehiclesTable = pgTable("vehicles", {
     .default("0"),
   nextServiceDate: date("next_service_date", { mode: "string" }),
   nextServiceMileage: integer("next_service_mileage"),
-});
+}, (t) => [index("vehicles_workshop_id_idx").on(t.workshopId)]);
 
 export type ChecklistItem = { key: string; checked: boolean };
 
 export const serviceVisitsTable = pgTable("service_visits", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   vehicleId: integer("vehicle_id")
     .notNull()
     .references(() => vehiclesTable.id, { onDelete: "cascade" }),
@@ -74,7 +81,7 @@ export const serviceVisitsTable = pgTable("service_visits", {
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
   laborHours: numeric("labor_hours", { precision: 6, scale: 2 }).notNull().default("0"),
   checklist: jsonb("checklist").$type<ChecklistItem[]>().notNull().default([]),
-});
+}, (t) => [index("service_visits_workshop_id_idx").on(t.workshopId)]);
 
 export const serviceVisitItemsTable = pgTable("service_visit_items", {
   id: serial("id").primaryKey(),
@@ -90,6 +97,7 @@ export const serviceVisitItemsTable = pgTable("service_visit_items", {
 
 export const appointmentsTable = pgTable("appointments", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   customerId: integer("customer_id")
     .notNull()
     .references(() => customersTable.id, { onDelete: "cascade" }),
@@ -103,7 +111,7 @@ export const appointmentsTable = pgTable("appointments", {
   reason: text("reason").notNull(),
   status: text("status").notNull().default("scheduled"),
   notes: text("notes"),
-});
+}, (t) => [index("appointments_workshop_id_idx").on(t.workshopId)]);
 
 export const insertCustomerSchema = createInsertSchema(customersTable).omit({
   id: true,

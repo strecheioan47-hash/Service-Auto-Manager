@@ -11,7 +11,12 @@ export interface TeamMember {
   id: number;
   /** @nullable */
   clerkUserId: string | null;
-  email: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  username: string | null;
+  /** true when the admin created this login (username + password) in the app */
+  managed: boolean;
   /** @nullable */
   name: string | null;
   role: TeamMemberRole;

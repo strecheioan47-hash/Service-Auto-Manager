@@ -712,7 +712,10 @@ export const MeRole = {
 
 export interface Me {
   id: number;
-  email: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  username: string | null;
   /** @nullable */
   name: string | null;
   role: MeRole;
@@ -732,7 +735,12 @@ export interface TeamMember {
   id: number;
   /** @nullable */
   clerkUserId: string | null;
-  email: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  username: string | null;
+  /** true when the admin created this login (username + password) in the app */
+  managed: boolean;
   /** @nullable */
   name: string | null;
   role: TeamMemberRole;
@@ -754,6 +762,33 @@ export interface TeamMemberInput {
   /** @nullable */
   name?: string | null;
   role: TeamMemberInputRole;
+}
+
+export type TeamAccountInputRole = typeof TeamAccountInputRole[keyof typeof TeamAccountInputRole];
+
+
+export const TeamAccountInputRole = {
+  admin: 'admin',
+  mecanic: 'mecanic',
+  receptie: 'receptie',
+} as const;
+
+export interface TeamAccountInput {
+  /** @minLength 1 */
+  name: string;
+  /**
+     * @minLength 3
+     * @maxLength 40
+     */
+  username: string;
+  /** @minLength 8 */
+  password: string;
+  role: TeamAccountInputRole;
+}
+
+export interface PasswordReset {
+  /** @minLength 8 */
+  password: string;
 }
 
 export type TeamMemberUpdateRole = typeof TeamMemberUpdateRole[keyof typeof TeamMemberUpdateRole];

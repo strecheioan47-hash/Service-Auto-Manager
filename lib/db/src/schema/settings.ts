@@ -1,9 +1,11 @@
 import { createInsertSchema } from "drizzle-zod";
-import { integer, pgTable, text } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
 
 export const workshopSettingsTable = pgTable("workshop_settings", {
-  id: integer("id").primaryKey(),
+  // One row per workshop (tenant). Also the workshop id referenced by every
+  // business table through workshop_id.
+  id: serial("id").primaryKey(),
   locale: text("locale").notNull().default("ro"),
   currency: text("currency").notNull().default("RON"),
   name: text("name").notNull().default("Tuscia Motors"),

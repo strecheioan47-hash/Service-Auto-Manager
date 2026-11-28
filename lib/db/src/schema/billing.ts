@@ -1,6 +1,7 @@
 import { createInsertSchema } from "drizzle-zod";
 import {
   date,
+  index,
   integer,
   numeric,
   pgTable,
@@ -8,11 +9,13 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import { workshopId } from "./tenant";
 import { z } from "zod/v4";
 import { vehiclesTable } from "./garage";
 
 export const estimatesTable = pgTable("estimates", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   vehicleId: integer("vehicle_id")
     .notNull()
     .references(() => vehiclesTable.id, { onDelete: "cascade" }),
@@ -25,7 +28,7 @@ export const estimatesTable = pgTable("estimates", {
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
   signatureDataUrl: text("signature_data_url"),
   signedAt: timestamp("signed_at", { mode: "string" }),
-});
+}, (t) => [index("estimates_workshop_id_idx").on(t.workshopId)]);
 
 export const estimateItemsTable = pgTable("estimate_items", {
   id: serial("id").primaryKey(),
@@ -41,6 +44,7 @@ export const estimateItemsTable = pgTable("estimate_items", {
 
 export const invoicesTable = pgTable("invoices", {
   id: serial("id").primaryKey(),
+  workshopId: workshopId(),
   estimateId: integer("estimate_id")
     .notNull()
     .references(() => estimatesTable.id, { onDelete: "cascade" }),
@@ -51,7 +55,7 @@ export const invoicesTable = pgTable("invoices", {
   subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull().default("0"),
   vat: numeric("vat", { precision: 10, scale: 2 }).notNull().default("0"),
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
-});
+}, (t) => [index("invoices_workshop_id_idx").on(t.workshopId)]);
 
 export const insertEstimateSchema = createInsertSchema(estimatesTable).omit({
   id: true,

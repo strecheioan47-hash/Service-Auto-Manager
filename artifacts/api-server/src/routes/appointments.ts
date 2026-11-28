@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateAppointmentBody,
@@ -13,6 +13,7 @@ import { appointmentsTable, customersTable, db, techniciansTable, vehiclesTable 
 import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
 import { logActivity } from "../lib/logActivity";
+import { firstForeignReference, workshopIdOf } from "../lib/tenant";
 
 const router: IRouter = Router();
 router.use(requireAuth);
@@ -34,17 +35,30 @@ const appointmentSelect = {
   notes: appointmentsTable.notes,
 };
 
-function appointmentsQuery() {
+function appointmentsQuery(workshopId: number, ...conditions: (SQL | undefined)[]) {
   return db
     .select(appointmentSelect)
     .from(appointmentsTable)
     .innerJoin(customersTable, eq(appointmentsTable.customerId, customersTable.id))
     .leftJoin(vehiclesTable, eq(appointmentsTable.vehicleId, vehiclesTable.id))
-    .leftJoin(techniciansTable, eq(appointmentsTable.technicianId, techniciansTable.id));
+    .leftJoin(techniciansTable, eq(appointmentsTable.technicianId, techniciansTable.id))
+    .where(and(eq(appointmentsTable.workshopId, workshopId), ...conditions));
 }
 
-router.get("/appointments", async (_req, res): Promise<void> => {
-  const rows = await appointmentsQuery().orderBy(desc(appointmentsTable.scheduledAt));
+async function checkReferences(
+  workshopId: number,
+  data: { customerId?: number | null; vehicleId?: number | null; technicianId?: number | null },
+): Promise<string | null> {
+  const foreign = await firstForeignReference(workshopId, [
+    ["clientul", customersTable, data.customerId],
+    ["autovehiculul", vehiclesTable, data.vehicleId],
+    ["tehnicianul", techniciansTable, data.technicianId],
+  ]);
+  return foreign ? `Referință invalidă: ${foreign} nu aparține atelierului tău.` : null;
+}
+
+router.get("/appointments", async (req, res): Promise<void> => {
+  const rows = await appointmentsQuery(workshopIdOf(req)).orderBy(desc(appointmentsTable.scheduledAt));
   res.json(ListAppointmentsResponse.parse(rows));
 });
 
@@ -54,9 +68,16 @@ router.post("/appointments", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const wid = workshopIdOf(req);
+  const invalid = await checkReferences(wid, parsed.data);
+  if (invalid) {
+    res.status(400).json({ error: invalid });
+    return;
+  }
   const [appointment] = await db
     .insert(appointmentsTable)
     .values({
+      workshopId: wid,
       customerId: parsed.data.customerId,
       vehicleId: parsed.data.vehicleId ?? null,
       technicianId: parsed.data.technicianId ?? null,
@@ -71,7 +92,7 @@ router.post("/appointments", async (req, res): Promise<void> => {
     return;
   }
 
-  const [row] = await appointmentsQuery().where(eq(appointmentsTable.id, appointment.id));
+  const [row] = await appointmentsQuery(wid, eq(appointmentsTable.id, appointment.id));
   await logActivity(req, {
     action: "created",
     entityType: "appointment",
@@ -93,17 +114,23 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  const wid = workshopIdOf(req);
+  const invalid = await checkReferences(wid, body.data);
+  if (invalid) {
+    res.status(400).json({ error: invalid });
+    return;
+  }
   const [updated] = await db
     .update(appointmentsTable)
     .set(body.data)
-    .where(eq(appointmentsTable.id, params.data.id))
+    .where(and(eq(appointmentsTable.id, params.data.id), eq(appointmentsTable.workshopId, wid)))
     .returning();
   if (!updated) {
     res.status(404).json({ error: "Appointment not found" });
     return;
   }
 
-  const [row] = await appointmentsQuery().where(eq(appointmentsTable.id, updated.id));
+  const [row] = await appointmentsQuery(wid, eq(appointmentsTable.id, updated.id));
   await logActivity(req, {
     action: "updated",
     entityType: "appointment",
@@ -122,7 +149,7 @@ router.delete("/appointments/:id", async (req, res): Promise<void> => {
 
   const [deleted] = await db
     .delete(appointmentsTable)
-    .where(eq(appointmentsTable.id, params.data.id))
+    .where(and(eq(appointmentsTable.id, params.data.id), eq(appointmentsTable.workshopId, workshopIdOf(req))))
     .returning();
   if (!deleted) {
     res.status(404).json({ error: "Appointment not found" });

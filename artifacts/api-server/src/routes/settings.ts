@@ -5,13 +5,14 @@ import { db, workshopSettingsTable } from "@workspace/db";
 import { requireAuth } from "../middlewares/requireAuth";
 import { requirePermission } from "../middlewares/requirePermission";
 import { logActivity } from "../lib/logActivity";
-import { getOrCreateWorkshopSettings } from "../lib/workshopSettings";
+import { getWorkshopSettings } from "../lib/workshopSettings";
+import { workshopIdOf } from "../lib/tenant";
 
 const router: IRouter = Router();
 router.use(requireAuth);
 
-router.get("/settings", async (_req, res): Promise<void> => {
-  const settings = await getOrCreateWorkshopSettings();
+router.get("/settings", async (req, res): Promise<void> => {
+  const settings = await getWorkshopSettings(workshopIdOf(req));
   res.json(GetSettingsResponse.parse(settings));
 });
 
@@ -22,11 +23,10 @@ router.patch("/settings", requirePermission("settings"), async (req, res): Promi
     return;
   }
 
-  await getOrCreateWorkshopSettings();
   const [updated] = await db
     .update(workshopSettingsTable)
     .set(parsed.data)
-    .where(eq(workshopSettingsTable.id, 1))
+    .where(eq(workshopSettingsTable.id, workshopIdOf(req)))
     .returning();
   await logActivity(req, {
     action: "updated",

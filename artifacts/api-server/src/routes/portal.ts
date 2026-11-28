@@ -2,7 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import { GetPublicPortalParams, GetPublicPortalResponse } from "@workspace/api-zod";
 import { customersTable, db, serviceVisitsTable, vehiclesTable } from "@workspace/db";
-import { getOrCreateWorkshopSettings } from "../lib/workshopSettings";
+import { getWorkshopSettings } from "../lib/workshopSettings";
 
 const router: IRouter = Router();
 
@@ -56,7 +56,7 @@ router.get("/public/portal/:token", async (req, res): Promise<void> => {
     }),
   );
 
-  const workshopSettings = await getOrCreateWorkshopSettings();
+  const workshopSettings = await getWorkshopSettings(customer.workshopId);
   res.json(
     GetPublicPortalResponse.parse({
       customerName: customer.name,
