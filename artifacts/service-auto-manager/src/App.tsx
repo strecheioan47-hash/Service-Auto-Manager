@@ -75,10 +75,6 @@ const clerkAppearance = {
     borderRadius: '0.5rem',
   },
   elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-white rounded-2xl w-[440px] max-w-full overflow-hidden',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
     headerTitle: 'text-[#14181F]',
     headerSubtitle: 'text-[#667085]',
     socialButtonsBlockButtonText: 'text-[#14181F]',
@@ -93,6 +89,16 @@ const clerkAppearance = {
     alert: 'border-[#f0c4a4] bg-[#fff4eb]',
     alertText: 'text-[#8b3f15]',
     otpCodeFieldInput: 'border-[#E2E5EA] bg-white text-[#14181F]',
+  },
+};
+// Layout overrides for the standalone sign-in / sign-up pages only. Kept out of the
+// global appearance so they don't squash Clerk's account (UserProfile) modal.
+const authPageAppearance = {
+  elements: {
+    rootBox: 'w-full flex justify-center',
+    cardBox: 'bg-white rounded-2xl w-[440px] max-w-full overflow-hidden',
+    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
+    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
   },
 };
 const statusLabels: Record<string, string> = {
@@ -629,11 +635,11 @@ function PublicLanding() {
 }
 
 function SignInPage() {
-  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><SignIn appearance={authPageAppearance} routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
 }
 
 function SignUpPage() {
-  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
+  return <div className="auth-page"><div className="auth-page-brand"><IconMark /><span>Tuscia Motors <small>SERVICE AUTO</small></span></div><SignUp appearance={authPageAppearance} routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
 }
 
 function HomeRoute() {
