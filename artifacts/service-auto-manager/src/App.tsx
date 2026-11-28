@@ -71,6 +71,12 @@ const clerkAppearance = {
     colorInput: '#ffffff',
     colorInputForeground: '#14181F',
     colorNeutral: '#E2E5EA',
+    // The shadcn theme reads the app's CSS vars (--muted, --ring…), which hold bare
+    // HSL triples here, not colors — Clerk falls back to black. Set them explicitly.
+    colorMuted: '#F3F4F6',
+    colorPrimaryForeground: '#ffffff',
+    colorRing: '#0E8074',
+    colorModalBackdrop: 'rgba(17, 21, 28, 0.55)',
     fontFamily: 'DM Sans, sans-serif',
     borderRadius: '0.5rem',
   },
