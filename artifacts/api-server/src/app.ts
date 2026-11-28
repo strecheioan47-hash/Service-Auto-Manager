@@ -41,6 +41,11 @@ app.use(express.json({ limit: "12mb" }));
 app.use(express.urlencoded({ extended: true, limit: "12mb" }));
 app.use(
   clerkMiddleware((req) => ({
+    // This server runs on the workshop PC, whose Windows clock can drift a few
+    // seconds behind Clerk's. With the default 5s tolerance a freshly issued
+    // session token is rejected as "issued in the future" (401) until the clock
+    // catches up, so every page load stalled ~3-4s. Allow up to 60s of skew.
+    clockSkewInMs: 60_000,
     publishableKey: publishableKeyFromHost(
       getClerkProxyHost(req) ?? "",
       process.env.CLERK_PUBLISHABLE_KEY,
