@@ -2,14 +2,14 @@ import { clerkClient } from "@clerk/express";
 import { eq, sql } from "drizzle-orm";
 import { db, teamMembersTable, workshopSettingsTable, type TeamMember } from "@workspace/db";
 
-async function getClerkProfile(clerkUserId: string): Promise<{ email: string | null; name: string | null }> {
+async function getClerkProfile(clerkUserId: string): Promise<{ email: string | null; name: string | null; username: string | null }> {
   const user = await clerkClient.users.getUser(clerkUserId);
   const email =
     user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)?.emailAddress ??
     user.emailAddresses[0]?.emailAddress ??
     null;
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || null;
-  return { email, name };
+  return { email, name, username: user.username ?? null };
 }
 
 /**
@@ -29,7 +29,7 @@ export async function resolveTeamMember(clerkUserId: string): Promise<TeamMember
     .where(eq(teamMembersTable.clerkUserId, clerkUserId));
   if (existing) return existing;
 
-  const { email, name } = await getClerkProfile(clerkUserId);
+  const { email, name, username } = await getClerkProfile(clerkUserId);
 
   return db.transaction(async (tx) => {
     // Serialize concurrent first requests of the same user (a page fires several
@@ -61,7 +61,7 @@ export async function resolveTeamMember(clerkUserId: string): Promise<TeamMember
     if (!workshop) throw new Error("Workshop could not be created");
     const [created] = await tx
       .insert(teamMembersTable)
-      .values({ workshopId: workshop.id, clerkUserId, email, name, role: "admin" })
+      .values({ workshopId: workshop.id, clerkUserId, email, name, username, role: "admin" })
       .returning();
     if (!created) throw new Error("Team member could not be provisioned");
     return created;
