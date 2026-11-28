@@ -499,6 +499,9 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
     // Status labels & line-item placeholders
+    "Este disponibilă o versiune nouă a aplicației.": "A new version of the app is available.",
+    "Reîncarcă acum": "Reload now",
+    // Status labels & line-item placeholders
     "Descarcă istoric și poze": "Download history & photos",
     "Se pregătește arhiva cu istoricul și pozele…": "Preparing the archive with history and photos…",
     "Istoricul nu a putut fi descărcat. Încearcă din nou.": "The history could not be downloaded. Please try again.",
@@ -1154,6 +1157,9 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "Este disponibilă o versiune nouă a aplicației.": "È disponibile una nuova versione dell’app.",
+    "Reîncarcă acum": "Ricarica ora",
     // Status labels & line-item placeholders
     "Descarcă istoric și poze": "Scarica storico e foto",
     "Se pregătește arhiva cu istoricul și pozele…": "Preparazione dell’archivio con storico e foto…",

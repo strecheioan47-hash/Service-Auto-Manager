@@ -720,3 +720,6 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .photo-viewer-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
 .photo-viewer-bar > span { margin-right: auto; }
 .photo-viewer-bar .icon-button { position: static; }
+
+/* "New version available" banner */
+.update-banner { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 16px; max-width: calc(100vw - 24px); background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); box-shadow: var(--shadow-2xl, 0 14px 30px rgb(0 0 0 / .25)); font-size: 13px; }
