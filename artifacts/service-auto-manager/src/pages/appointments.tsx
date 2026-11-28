@@ -154,8 +154,14 @@ function AppointmentForm({
   );
 }
 
-const CALENDAR_HOUR_START = 8;
-const CALENDAR_HOUR_END = 19;
+// Default visible range; widened to the workshop hours and to any appointment
+// in the shown week, so nothing is ever placed outside the grid.
+const CALENDAR_DEFAULT_START = 8;
+const CALENDAR_DEFAULT_END = 19;
+const hourOf = (time: string | undefined, fallback: number) => {
+  const h = Number(time?.split(":")[0]);
+  return Number.isFinite(h) ? h : fallback;
+};
 const CALENDAR_ROW_HEIGHT = 48;
 
 function startOfWeek(date: Date): Date {
@@ -183,12 +189,25 @@ function CalendarView({
   onOpen: (appointment: Appointment) => void;
   intlLocale: string;
 }) {
-  const { t } = useSettings();
+  const { t, workshop } = useSettings();
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(weekStart);
     d.setDate(d.getDate() + i);
     return d;
   });
+  const weekAppointments = appointments.filter((a) => days.some((day) => sameDay(new Date(a.scheduledAt), day)));
+  const CALENDAR_HOUR_START = Math.min(
+    CALENDAR_DEFAULT_START,
+    hourOf(workshop?.openTime, CALENDAR_DEFAULT_START),
+    ...weekAppointments.map((a) => new Date(a.scheduledAt).getHours()),
+  );
+  const closeTime = workshop?.closeTime;
+  const closeHour = hourOf(closeTime, CALENDAR_DEFAULT_END) + (closeTime && !closeTime.endsWith(":00") ? 1 : 0);
+  const CALENDAR_HOUR_END = Math.min(24, Math.max(
+    CALENDAR_DEFAULT_END,
+    closeHour,
+    ...weekAppointments.map((a) => new Date(a.scheduledAt).getHours() + 1),
+  ));
   const hours = Array.from({ length: CALENDAR_HOUR_END - CALENDAR_HOUR_START }, (_, i) => CALENDAR_HOUR_START + i);
   const weekEnd = days[6]!;
 
