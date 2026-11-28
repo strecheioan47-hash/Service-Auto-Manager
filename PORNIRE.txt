@@ -1,53 +1,33 @@
-CUM PORNESTI APLICATIA TUSCIA MOTORS LOCAL
-============================================
+TUSCIA MOTORS - PORNIRE SI FOLOSIRE
+====================================
 
-Ai nevoie de doua ferestre de terminal (Git Bash), pornite pe rand.
+APLICATIA PORNESTE SINGURA
+--------------------------
+Cand deschizi calculatorul, aplicatia porneste automat, fara nicio fereastra.
+(Scurtatura "Tuscia Motors" din folderul Startup al Windows.)
 
-------------------------------------------------
-PASUL 1 - Backend (serverul, portul 5000)
-------------------------------------------------
-Deschide Git Bash si scrie exact (copiaza tot blocul):
+  Pe calculator:  http://localhost:3000
+  Pe tableta:     adresa din Setari -> "Conecteaza tableta" (scaneaza codul QR)
+                  ex. http://192.168.0.231:3000  (tableta pe acelasi WiFi)
 
-export PATH="/c/Program Files/nodejs:/c/Users/ionic/AppData/Roaming/npm:$PATH"
-cd "/c/Users/ionic/ServiceAutoManager"
-set -a; source .env; set +a
-pnpm --filter @workspace/api-server run build
-pnpm --filter @workspace/api-server run start
+FISIERE UTILE (in acest folder)
+-------------------------------
+  oprire-tuscia.cmd        opreste aplicatia
+  pornire-ascunsa.vbs      o porneste din nou (dublu-click), fara fereastra
+  construire-tuscia.cmd    dupa modificari in cod: reconstruieste si reporneste
+                           (dublu-click din Windows, NU din Git Bash)
 
-Lasa fereastra asta deschisa (nu o inchide). Cand vezi:
-"Server listening port: 5000" inseamna ca a pornit.
+DACA NU MERGE
+-------------
+1. Dublu-click pe pornire-ascunsa.vbs si asteapta ~10 secunde.
+2. Mesajele serverului sunt in folderul logs\server.log
+3. Tableta nu gaseste aplicatia? Verifica sa fie pe acelasi WiFi si ca adresa
+   din Setari -> "Conecteaza tableta" e aceeasi cu cea folosita pe tableta.
+   Ca adresa sa nu se schimbe, rezerva-i calculatorului o adresa fixa in router.
 
-------------------------------------------------
-PASUL 2 - Frontend (partea vizuala, portul 3000)
-------------------------------------------------
-Deschide O A DOUA fereastra Git Bash si scrie:
-
-export PATH="/c/Program Files/nodejs:/c/Users/ionic/AppData/Roaming/npm:$PATH"
-export MSYS_NO_PATHCONV=1
-cd "/c/Users/ionic/ServiceAutoManager/artifacts/service-auto-manager"
-set -a; source .env; set +a
-pnpm run dev
-
-Lasa si fereastra asta deschisa. Cand vezi "Local: http://localhost:3000/"
-inseamna ca a pornit.
-
-------------------------------------------------
-PASUL 3 - Deschide aplicatia
-------------------------------------------------
-In browser: http://localhost:3000
-
-------------------------------------------------
-DACA NU MERGE / SCHIMBARI IN COD
-------------------------------------------------
-Daca ai facut modificari la schema bazei de date sau la specificatia API,
-ruleaza din radacina proiectului (dupa ce ai facut "set -a; source .env; set +a"):
-
-pnpm --filter @workspace/api-spec run codegen
-pnpm --filter @workspace/db run push
-
-Apoi reporneste backend-ul (Pasul 1).
-
-------------------------------------------------
-Daca inchizi terminalele, aplicatia se opreste. Deschide-le din nou
-si repeta Pasul 1 si Pasul 2 ca sa continui de unde ai ramas - codul
-si datele din baza de date raman salvate, nu se pierde nimic.
+PENTRU DEZVOLTARE (doar daca lucram la cod)
+-------------------------------------------
+Versiunea de dezvoltare (cu reincarcare automata) se porneste cu 2 terminale:
+  - server:    pnpm --filter @workspace/api-server run dev       (port 5000)
+  - interfata: pnpm --filter @workspace/service-auto-manager run dev  (port 3000)
+Opreste mai intai aplicatia normala (oprire-tuscia.cmd), ca portul 3000 sa fie liber.

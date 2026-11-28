@@ -4,6 +4,7 @@ import { Building2, Check, Clock3, Coins, DatabaseBackup, Download, Globe2, Pale
 import { downloadBackup } from '@workspace/api-client-react';
 import { useSettings, THEME_COLORS, type Currency, type Locale, type ThemeColor } from '@/lib/settings';
 import { LogoPicker } from '@/components/onboarding-wizard';
+import { TabletConnectCard } from '@/components/tablet-connect';
 import { resizeImageToDataUrl } from '@/lib/image';
 
 const LANGUAGES: { value: Locale; label: string }[] = [
@@ -285,6 +286,8 @@ export default function SettingsPage() {
               ))}
             </div>
           </section>
+
+          <TabletConnectCard />
 
           <section className="surface settings-card">
             <div className="section-head">

@@ -499,6 +499,16 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
     // Status labels & line-item placeholders
+    "TABLETĂ": "TABLET",
+    "Conectează tableta": "Connect a tablet",
+    "Se caută adresa calculatorului…": "Looking up this computer’s address…",
+    "Calculatorul nu pare conectat la o rețea WiFi sau prin cablu.": "This computer doesn’t seem to be connected to Wi-Fi or a cable network.",
+    "Rețea": "Network",
+    "Tableta trebuie să fie pe aceeași rețea WiFi ca acest calculator.": "The tablet must be on the same Wi-Fi network as this computer.",
+    "Scanează codul cu camera tabletei și deschide linkul.": "Scan the code with the tablet’s camera and open the link.",
+    "În browser alege „Adaugă pe ecranul principal”, ca să apară ca o aplicație.": "In the browser choose “Add to Home screen” so it appears as an app.",
+    "Dacă adresa se schimbă după repornirea routerului, rezervă-i calculatorului o adresă fixă din setările routerului (DHCP reservation).": "If the address changes after the router restarts, reserve a fixed address for this computer in the router settings (DHCP reservation).",
+    // Status labels & line-item placeholders
     "Documente auto — primești reamintire înainte de expirare": "Car documents — you get a reminder before they expire",
     "ITP valabil până la": "Inspection (ITP) valid until",
     "RCA valabil până la": "Insurance (RCA) valid until",
@@ -1135,6 +1145,16 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "TABLETĂ": "TABLET",
+    "Conectează tableta": "Collega il tablet",
+    "Se caută adresa calculatorului…": "Ricerca dell’indirizzo del computer…",
+    "Calculatorul nu pare conectat la o rețea WiFi sau prin cablu.": "Il computer non sembra collegato a una rete Wi-Fi o via cavo.",
+    "Rețea": "Rete",
+    "Tableta trebuie să fie pe aceeași rețea WiFi ca acest calculator.": "Il tablet deve essere sulla stessa rete Wi-Fi di questo computer.",
+    "Scanează codul cu camera tabletei și deschide linkul.": "Inquadra il codice con la fotocamera del tablet e apri il link.",
+    "În browser alege „Adaugă pe ecranul principal”, ca să apară ca o aplicație.": "Nel browser scegli “Aggiungi a schermata Home” perché compaia come un’app.",
+    "Dacă adresa se schimbă după repornirea routerului, rezervă-i calculatorului o adresă fixă din setările routerului (DHCP reservation).": "Se l’indirizzo cambia dopo il riavvio del router, riserva un indirizzo fisso a questo computer nelle impostazioni del router (DHCP reservation).",
     // Status labels & line-item placeholders
     "Documente auto — primești reamintire înainte de expirare": "Documenti auto — ricevi un promemoria prima della scadenza",
     "ITP valabil până la": "Revisione (ITP) valida fino al",

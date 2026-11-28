@@ -1,6 +1,7 @@
+import os from "node:os";
 import { and, asc, eq, gte, inArray, lte, notInArray } from "drizzle-orm";
 import { Router, type IRouter } from "express";
-import { DownloadBackupResponse, ListNotificationsResponse } from "@workspace/api-zod";
+import { DownloadBackupResponse, GetNetworkInfoResponse, ListNotificationsResponse } from "@workspace/api-zod";
 import {
   activityLogTable,
   appointmentsTable,
@@ -260,6 +261,23 @@ function toPgTimestamp(date: Date): string {
     date.getMinutes(),
   )}:${pad(date.getSeconds())}`;
 }
+
+// Addresses of this PC on the local network, so a tablet on the same Wi-Fi can
+// open the app (shown as a QR code in Settings). Virtual adapters are skipped.
+router.get("/network-info", requirePermission("settings"), (req, res): void => {
+  const port = req.socket.localPort ?? Number(process.env["PORT"] ?? 3000);
+  const ranked: { url: string; score: number }[] = [];
+  for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
+    if (/vethernet|virtualbox|vmware|hyper-v|wsl|docker|loopback|bluetooth/i.test(name)) continue;
+    for (const a of addrs ?? []) {
+      if (a.family !== "IPv4" || a.internal || a.address.startsWith("169.254.")) continue;
+      const score = /wi-?fi|wlan|wireless/i.test(name) ? 0 : /ethernet|eth/i.test(name) ? 1 : 2;
+      ranked.push({ url: `http://${a.address}:${port}`, score });
+    }
+  }
+  ranked.sort((a, b) => a.score - b.score);
+  res.json(GetNetworkInfoResponse.parse({ urls: ranked.map((r) => r.url) }));
+});
 
 router.get("/backup", requirePermission("settings"), async (req, res): Promise<void> => {
   const wid = workshopIdOf(req);

@@ -696,3 +696,11 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .doc-tile .status-badge { align-self: flex-start; }
 .status-amber .status-dot { background: hsl(38 85% 48%); }
 @media (max-width: 640px) { .docs-grid { grid-template-columns: 1fr; } }
+
+/* Settings: connect a tablet (QR code) */
+.tablet-connect { display: flex; gap: 18px; align-items: flex-start; padding: 0 22px 22px; flex-wrap: wrap; }
+.tablet-qr { width: 168px; height: 168px; image-rendering: pixelated; border: 1px solid hsl(var(--border)); background: #fff; padding: 6px; }
+.tablet-steps { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 10px; }
+.tablet-url { font: 600 15px var(--font-mono); word-break: break-all; }
+.tablet-steps ol { list-style: decimal; margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+.tablet-steps .settings-note { padding: 0; margin: 0; }
