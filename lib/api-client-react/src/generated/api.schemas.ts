@@ -925,9 +925,29 @@ export interface PublicPortalVehicle {
   visits: PublicPortalVisit[];
 }
 
+export type PublicPortalCurrency = typeof PublicPortalCurrency[keyof typeof PublicPortalCurrency];
+
+
+export const PublicPortalCurrency = {
+  RON: 'RON',
+  EUR: 'EUR',
+  GBP: 'GBP',
+} as const;
+
+export type PublicPortalLocale = typeof PublicPortalLocale[keyof typeof PublicPortalLocale];
+
+
+export const PublicPortalLocale = {
+  ro: 'ro',
+  en: 'en',
+  it: 'it',
+} as const;
+
 export interface PublicPortal {
   customerName: string;
   workshopName: string;
+  currency: PublicPortalCurrency;
+  locale: PublicPortalLocale;
   vehicles: PublicPortalVehicle[];
 }
 

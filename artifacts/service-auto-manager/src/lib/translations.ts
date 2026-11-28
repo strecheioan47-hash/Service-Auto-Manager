@@ -499,6 +499,8 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
     // Status labels & line-item placeholders
+    "Prețurile se introduc și apar pe devize și facturi în moneda aleasă. Schimbarea monedei nu convertește sumele deja introduse.": "Prices are entered and shown on estimates and invoices in the chosen currency. Changing the currency does not convert amounts already entered.",
+    // Status labels & line-item placeholders
     "BUN VENIT": "WELCOME",
     "PASUL": "STEP",
     "Datele atelierului": "Workshop details",
@@ -1112,6 +1114,8 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "Prețurile se introduc și apar pe devize și facturi în moneda aleasă. Schimbarea monedei nu convertește sumele deja introduse.": "I prezzi si inseriscono e compaiono su preventivi e fatture nella valuta scelta. Cambiare valuta non converte gli importi già inseriti.",
     // Status labels & line-item placeholders
     "BUN VENIT": "BENVENUTO",
     "PASUL": "PASSO",

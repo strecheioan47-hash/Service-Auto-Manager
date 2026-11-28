@@ -52,6 +52,8 @@ export * from './partUpdate';
 export * from './passwordReset';
 export * from './permissions';
 export * from './publicPortal';
+export * from './publicPortalCurrency';
+export * from './publicPortalLocale';
 export * from './publicPortalVehicle';
 export * from './publicPortalVehicleStatus';
 export * from './publicPortalVisit';

@@ -1,6 +1,7 @@
 import { AlertTriangle, CarFront, Gauge } from 'lucide-react';
 import { useParams } from 'wouter';
 import { getGetPublicPortalQueryKey, useGetPublicPortal } from '@workspace/api-client-react';
+import { formatCurrency } from '@/lib/settings';
 
 const statusLabels: Record<string, string> = {
   received: 'Recepționat', diagnosis: 'În diagnoză', awaiting_approval: 'Așteaptă aprobare',
@@ -8,7 +9,6 @@ const statusLabels: Record<string, string> = {
   ready: 'Gata de ridicare', completed: 'Finalizat'
 };
 
-const formatMoney = (value: number) => new Intl.NumberFormat('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 }).format(value);
 const formatDate = (value: string | null | undefined) => value ? new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value)) : '—';
 
 export default function PublicPortal() {
@@ -58,7 +58,7 @@ export default function PublicPortal() {
                 vehicle.visits.map((visit, index) => (
                   <div className="portal-visit-row" key={index}>
                     <div><strong>{formatDate(visit.date)}</strong><span> · {visit.issue}</span></div>
-                    <div><span className={`status-badge status-slate`}>{statusLabels[visit.status] || visit.status}</span> <strong>{formatMoney(visit.total)}</strong></div>
+                    <div><span className={`status-badge status-slate`}>{statusLabels[visit.status] || visit.status}</span> <strong>{formatCurrency(visit.total, data.currency)}</strong></div>
                   </div>
                 ))
               )}

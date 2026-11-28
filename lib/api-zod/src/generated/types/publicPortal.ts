@@ -5,10 +5,14 @@
  * Service Auto Manager API
  * OpenAPI spec version: 0.1.0
  */
+import type { PublicPortalCurrency } from './publicPortalCurrency';
+import type { PublicPortalLocale } from './publicPortalLocale';
 import type { PublicPortalVehicle } from './publicPortalVehicle';
 
 export interface PublicPortal {
   customerName: string;
   workshopName: string;
+  currency: PublicPortalCurrency;
+  locale: PublicPortalLocale;
   vehicles: PublicPortalVehicle[];
 }

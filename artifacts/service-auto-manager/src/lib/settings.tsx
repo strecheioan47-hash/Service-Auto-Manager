@@ -9,8 +9,12 @@ export type Locale = 'ro' | 'en' | 'it';
 export type Currency = 'RON' | 'EUR' | 'GBP';
 
 // Approximate, illustrative conversion rates (not live market rates).
-const CURRENCY_RATES: Record<Currency, number> = { RON: 1, EUR: 1 / 5, GBP: 1 / 5.8 };
 const CURRENCY_LOCALE: Record<Currency, string> = { RON: 'ro-RO', EUR: 'it-IT', GBP: 'en-GB' };
+/** Money in the given currency with 2 decimals (e.g. 1.234,50 lei / 1.234,50 € / £1,234.50). */
+export function formatCurrency(value: number, currency: Currency): string {
+  return new Intl.NumberFormat(CURRENCY_LOCALE[currency], { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+}
+
 export const LOCALE_TAG: Record<Locale, string> = { ro: 'ro-RO', en: 'en-US', it: 'it-IT' };
 
 export const THEME_COLORS = {
@@ -28,7 +32,7 @@ interface SettingsContextValue {
   intlLocale: string;
   workshop: WorkshopSettings | undefined;
   t: (key: string) => string;
-  formatMoney: (ronValue: number) => string;
+  formatMoney: (value: number) => string;
   formatDate: (value: string | null | undefined) => string;
   formatNumber: (value: number) => string;
   updateSettings: (data: WorkshopSettingsUpdate) => void;
@@ -66,14 +70,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const intlLocale = LOCALE_TAG[locale];
 
   const formatMoney = useMemo(() => {
-    return (ronValue: number) => {
-      const converted = ronValue * CURRENCY_RATES[currency];
-      return new Intl.NumberFormat(CURRENCY_LOCALE[currency], {
-        style: 'currency',
-        currency,
-        maximumFractionDigits: currency === 'RON' ? 0 : 2
-      }).format(converted);
-    };
+    // Amounts are stored and shown in the workshop's own currency — no conversion.
+    return (value: number) => formatCurrency(value, currency);
   }, [currency]);
 
   const formatDate = useMemo(() => {

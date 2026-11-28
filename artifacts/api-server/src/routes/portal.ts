@@ -61,6 +61,8 @@ router.get("/public/portal/:token", async (req, res): Promise<void> => {
     GetPublicPortalResponse.parse({
       customerName: customer.name,
       workshopName: workshopSettings.name,
+      currency: workshopSettings.currency,
+      locale: workshopSettings.locale,
       vehicles: vehiclesWithVisits,
     }),
   );

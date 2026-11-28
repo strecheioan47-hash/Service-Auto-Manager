@@ -13,9 +13,9 @@ const LANGUAGES: { value: Locale; label: string }[] = [
 ];
 
 const CURRENCIES: { value: Currency; label: string; hint: string }[] = [
-  { value: 'RON', label: 'Lei (RON)', hint: '1 RON' },
-  { value: 'EUR', label: 'Euro (EUR)', hint: '≈ 1 EUR = 5 RON' },
-  { value: 'GBP', label: 'Lire sterline (GBP)', hint: '≈ 1 GBP = 5.8 RON' },
+  { value: 'RON', label: 'Lei (RON)', hint: 'lei' },
+  { value: 'EUR', label: 'Euro (EUR)', hint: '€' },
+  { value: 'GBP', label: 'Lire sterline (GBP)', hint: '£' },
 ];
 
 const THEME_LABELS: Record<ThemeColor, string> = {
@@ -258,7 +258,7 @@ export default function SettingsPage() {
                 </button>
               ))}
             </div>
-            <p className="settings-note">{t('Curs aproximativ, nu în timp real — sumele rămân salvate în lei, doar afișarea se schimbă.')}</p>
+            <p className="settings-note">{t('Prețurile se introduc și apar pe devize și facturi în moneda aleasă. Schimbarea monedei nu convertește sumele deja introduse.')}</p>
           </section>
 
           <section className="surface settings-card">

@@ -1923,12 +1923,18 @@ components:
             $ref: "#/components/schemas/PublicPortalVisit"
     PublicPortal:
       type: object
-      required: [customerName, workshopName, vehicles]
+      required: [customerName, workshopName, currency, locale, vehicles]
       properties:
         customerName:
           type: string
         workshopName:
           type: string
+        currency:
+          type: string
+          enum: [RON, EUR, GBP]
+        locale:
+          type: string
+          enum: [ro, en, it]
         vehicles:
           type: array
           items:

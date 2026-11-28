@@ -1254,6 +1254,8 @@ export const GetPublicPortalParams = zod.object({
 export const GetPublicPortalResponse = zod.object({
   "customerName": zod.string(),
   "workshopName": zod.string(),
+  "currency": zod.enum(['RON', 'EUR', 'GBP']),
+  "locale": zod.enum(['ro', 'en', 'it']),
   "vehicles": zod.array(zod.object({
   "id": zod.number().int(),
   "make": zod.string(),
