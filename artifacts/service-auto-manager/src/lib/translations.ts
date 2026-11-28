@@ -498,6 +498,17 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'e.g. Bay 5',
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
+    // Status labels & line-item placeholders
+    "CONFIRMARE": "CONFIRM",
+    "Ștergi puntea?": "Delete this bay?",
+    "va fi ștearsă, iar tehnicienii de pe ea vor rămâne fără punte.": "will be deleted and its technicians will have no bay.",
+    // Status labels & line-item placeholders
+    "Recepționat": "Received",
+    "În diagnoză": "In diagnosis",
+    "Așteaptă aprobare": "Awaiting approval",
+    "Control calitate": "Quality check",
+    "Finalizat": "Completed",
+    "Preț": "Price",
     // Team accounts
     "Cont nou": "New account",
     "Invită pe email": "Invite by email",
@@ -1067,6 +1078,17 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "CONFIRMARE": "CONFERMA",
+    "Ștergi puntea?": "Eliminare il ponte?",
+    "va fi ștearsă, iar tehnicienii de pe ea vor rămâne fără punte.": "verrà eliminato e i tecnici assegnati resteranno senza ponte.",
+    // Status labels & line-item placeholders
+    "Recepționat": "Ricevuto",
+    "În diagnoză": "In diagnosi",
+    "Așteaptă aprobare": "In attesa di approvazione",
+    "Control calitate": "Controllo qualità",
+    "Finalizat": "Completato",
+    "Preț": "Prezzo",
     // Team accounts
     "Cont nou": "Nuovo account",
     "Invită pe email": "Invita via email",

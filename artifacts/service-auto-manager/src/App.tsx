@@ -339,8 +339,8 @@ function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehi
               <option value="labor">{t('Manoperă')}</option>
             </select>
             <input className="text-input item-description" value={item.description} onChange={e => updateItem(index, 'description', e.target.value)} placeholder={t('Descriere poziție')} aria-label={`${t('Descriere poziție')} ${index + 1}`} data-testid={`input-visit-item-description-${index}`} />
-            <input className="text-input item-quantity" type="number" min="0.01" step="0.01" value={item.quantity === 0 ? '' : item.quantity} onChange={e => updateItem(index, 'quantity', e.target.value)} aria-label={`${t('Cantitate')} ${index + 1}`} data-testid={`input-visit-item-quantity-${index}`} />
-            <input className="text-input item-price" type="number" min="0" step="0.01" value={item.unitPrice === 0 ? '' : item.unitPrice} onChange={e => updateItem(index, 'unitPrice', e.target.value)} aria-label={`${t('Preț unitar')} ${index + 1}`} data-testid={`input-visit-item-price-${index}`} />
+            <input className="text-input item-quantity" type="number" min="0.01" step="0.01" value={item.quantity === 0 ? '' : item.quantity} onChange={e => updateItem(index, 'quantity', e.target.value)} placeholder={t('Cant.')} aria-label={`${t('Cantitate')} ${index + 1}`} data-testid={`input-visit-item-quantity-${index}`} />
+            <input className="text-input item-price" type="number" min="0" step="0.01" value={item.unitPrice === 0 ? '' : item.unitPrice} onChange={e => updateItem(index, 'unitPrice', e.target.value)} placeholder={t('Preț')} aria-label={`${t('Preț unitar')} ${index + 1}`} data-testid={`input-visit-item-price-${index}`} />
             <strong className="item-total">{formatMoney(item.quantity * item.unitPrice)}</strong>
             <button type="button" className="table-action danger-action" disabled={items.length === 1} onClick={() => setItems(current => current.filter((_, i) => i !== index))} title={t('Elimină poziția')} data-testid={`button-remove-visit-item-${index}`}><Trash2 size={15} /></button>
           </div>

@@ -33,11 +33,15 @@ function BaysManager() {
     });
   };
 
-  const removeBay = (bay: Bay) => {
-    remove.mutate({ id: bay.id }, {
+  // Deleting a bay unassigns its technicians, so ask first (an ✕ is easy to tap by mistake on a tablet).
+  const [bayToDelete, setBayToDelete] = useState<Bay | null>(null);
+  const confirmRemoveBay = () => {
+    if (!bayToDelete) return;
+    remove.mutate({ id: bayToDelete.id }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListBaysQueryKey() });
         queryClient.invalidateQueries({ queryKey: getListTechniciansQueryKey() });
+        setBayToDelete(null);
       }
     });
   };
@@ -54,7 +58,7 @@ function BaysManager() {
         {bays.map((bay) => (
           <span className="bay-chip" key={bay.id} data-testid={`chip-bay-${bay.id}`}>
             {bay.name}
-            <button type="button" onClick={() => removeBay(bay)} title={t('Șterge puntea')} data-testid={`button-delete-bay-${bay.id}`}><X size={13} /></button>
+            <button type="button" onClick={() => setBayToDelete(bay)} title={t('Șterge puntea')} aria-label={t('Șterge puntea')} data-testid={`button-delete-bay-${bay.id}`}><X size={13} /></button>
           </span>
         ))}
         {bays.length === 0 && !query.isLoading && <span className="bays-empty-note">{t('Nicio punte adăugată încă.')}</span>}
@@ -63,6 +67,18 @@ function BaysManager() {
         <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('ex. Punte 5')} data-testid="input-new-bay-name" />
         <button className="button button-secondary button-compact" type="submit" disabled={create.isPending || !name.trim()} data-testid="button-add-bay"><Plus size={15} />{t('Adaugă punte')}</button>
       </form>
+      {bayToDelete && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" data-testid="dialog-delete-bay">
+          <div className="modal-card">
+            <div className="modal-head"><p className="eyebrow">{t('CONFIRMARE')}</p><h2>{t('Ștergi puntea?')}</h2></div>
+            <p className="modal-copy"><strong>{bayToDelete.name}</strong> {t('va fi ștearsă, iar tehnicienii de pe ea vor rămâne fără punte.')}</p>
+            <div className="modal-actions">
+              <button type="button" className="button button-secondary" onClick={() => setBayToDelete(null)} data-testid="button-cancel-delete-bay">{t('Renunță')}</button>
+              <button type="button" className="button button-danger" onClick={confirmRemoveBay} disabled={remove.isPending} data-testid="button-confirm-delete-bay">{remove.isPending ? t('Se șterge...') : t('Șterge puntea')}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
