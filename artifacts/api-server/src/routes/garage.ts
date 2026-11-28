@@ -545,31 +545,36 @@ router.patch("/service-visits/:id", requirePermission("serviceVisits"), async (r
     return;
   }
 
-  const [existing] = await db
-    .select()
-    .from(serviceVisitsTable)
-    .where(eq(serviceVisitsTable.id, params.data.id));
-  if (!existing) {
-    res.status(404).json({ error: "Service visit not found" });
-    return;
-  }
+  // Read-modify-write inside one transaction with a row lock: two checklist
+  // ticks sent close together would otherwise both read the old checklist and
+  // the second save would silently undo the first.
+  const updated = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(serviceVisitsTable)
+      .where(eq(serviceVisitsTable.id, params.data.id))
+      .for("update");
+    if (!existing) return undefined;
 
-  const updates: Partial<typeof serviceVisitsTable.$inferInsert> = {};
-  if (body.data.technicianId !== undefined) updates.technicianId = body.data.technicianId;
-  if (body.data.status !== undefined) updates.status = body.data.status;
-  if (body.data.laborHours !== undefined) updates.laborHours = String(body.data.laborHours);
-  if (body.data.checklist !== undefined) {
-    const current = existing.checklist && existing.checklist.length ? existing.checklist : defaultChecklist();
-    const byKey = new Map(current.map((item) => [item.key, item.checked]));
-    for (const change of body.data.checklist) byKey.set(change.key, change.checked);
-    updates.checklist = Array.from(byKey.entries()).map(([key, checked]) => ({ key, checked }));
-  }
+    const updates: Partial<typeof serviceVisitsTable.$inferInsert> = {};
+    if (body.data.technicianId !== undefined) updates.technicianId = body.data.technicianId;
+    if (body.data.status !== undefined) updates.status = body.data.status;
+    if (body.data.laborHours !== undefined) updates.laborHours = String(body.data.laborHours);
+    if (body.data.checklist !== undefined) {
+      const current = existing.checklist && existing.checklist.length ? existing.checklist : defaultChecklist();
+      const byKey = new Map(current.map((item) => [item.key, item.checked]));
+      for (const change of body.data.checklist) byKey.set(change.key, change.checked);
+      updates.checklist = Array.from(byKey.entries()).map(([key, checked]) => ({ key, checked }));
+    }
+    if (Object.keys(updates).length === 0) return existing;
 
-  const [updated] = await db
-    .update(serviceVisitsTable)
-    .set(updates)
-    .where(eq(serviceVisitsTable.id, params.data.id))
-    .returning();
+    const [row] = await tx
+      .update(serviceVisitsTable)
+      .set(updates)
+      .where(eq(serviceVisitsTable.id, params.data.id))
+      .returning();
+    return row;
+  });
   if (!updated) {
     res.status(404).json({ error: "Service visit not found" });
     return;
