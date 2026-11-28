@@ -846,6 +846,31 @@ export interface ServiceVisitPhotoInput {
   caption?: string | null;
 }
 
+/**
+ * vehicle = added on the vehicle page; visit = added on one of its service visits
+ */
+export type VehiclePhotoSource = typeof VehiclePhotoSource[keyof typeof VehiclePhotoSource];
+
+
+export const VehiclePhotoSource = {
+  vehicle: 'vehicle',
+  visit: 'visit',
+} as const;
+
+export interface VehiclePhoto {
+  id: number;
+  /** vehicle = added on the vehicle page; visit = added on one of its service visits */
+  source: VehiclePhotoSource;
+  /** @nullable */
+  visitId: number | null;
+  /** @nullable */
+  visitIssue: string | null;
+  dataUrl: string;
+  /** @nullable */
+  caption: string | null;
+  createdAt: string;
+}
+
 export interface ActivityLogEntry {
   id: number;
   actorEmail: string;

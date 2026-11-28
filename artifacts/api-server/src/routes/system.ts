@@ -17,6 +17,7 @@ import {
   serviceVisitsTable,
   teamMembersTable,
   techniciansTable,
+  vehiclePhotosTable,
   vehiclesTable,
   workshopSettingsTable,
 } from "@workspace/db";
@@ -293,6 +294,7 @@ router.get("/backup", requirePermission("settings"), async (req, res): Promise<v
     service_visits: await db.select().from(serviceVisitsTable).where(eq(serviceVisitsTable.workshopId, wid)),
     service_visit_items: await db.select().from(serviceVisitItemsTable).where(inArray(serviceVisitItemsTable.serviceVisitId, visitIds)),
     service_visit_photos: await db.select().from(serviceVisitPhotosTable).where(inArray(serviceVisitPhotosTable.serviceVisitId, visitIds)),
+    vehicle_photos: await db.select().from(vehiclePhotosTable).where(eq(vehiclePhotosTable.workshopId, wid)),
     appointments: await db.select().from(appointmentsTable).where(eq(appointmentsTable.workshopId, wid)),
     estimates: await db.select().from(estimatesTable).where(eq(estimatesTable.workshopId, wid)),
     estimate_items: await db.select().from(estimateItemsTable).where(inArray(estimateItemsTable.estimateId, estimateIds)),

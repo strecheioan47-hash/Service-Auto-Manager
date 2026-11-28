@@ -1159,6 +1159,58 @@ export const RemoveServiceVisitPhotoResponse = zod.void()
 
 
 /**
+ * @summary All photos of a vehicle — added on the vehicle and from its service visits, newest first
+ */
+export const ListVehiclePhotosParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const ListVehiclePhotosResponseItem = zod.object({
+  "id": zod.number().int(),
+  "source": zod.enum(['vehicle', 'visit']).describe('vehicle = added on the vehicle page; visit = added on one of its service visits'),
+  "visitId": zod.number().int().nullable(),
+  "visitIssue": zod.string().nullable(),
+  "dataUrl": zod.string(),
+  "caption": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const ListVehiclePhotosResponse = zod.array(ListVehiclePhotosResponseItem)
+
+
+/**
+ * @summary Add a photo directly to a vehicle
+ */
+export const AddVehiclePhotoParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const AddVehiclePhotoBody = zod.object({
+  "dataUrl": zod.string(),
+  "caption": zod.string().nullish()
+})
+
+export const AddVehiclePhotoResponse = zod.object({
+  "id": zod.number().int(),
+  "source": zod.enum(['vehicle', 'visit']).describe('vehicle = added on the vehicle page; visit = added on one of its service visits'),
+  "visitId": zod.number().int().nullable(),
+  "visitIssue": zod.string().nullable(),
+  "dataUrl": zod.string(),
+  "caption": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Remove a photo added directly to a vehicle
+ */
+export const RemoveVehiclePhotoParams = zod.object({
+  "photoId": zod.coerce.number().int()
+})
+
+export const RemoveVehiclePhotoResponse = zod.void()
+
+
+/**
  * @summary List recent activity log entries
  */
 export const ListActivityLogResponseItem = zod.object({

@@ -499,6 +499,11 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
     // Status labels & line-item placeholders
+    "POZE": "PHOTOS",
+    "Poze cu mașina": "Photos of the car",
+    "Nicio poză încă. Fă poze la primire (caroserie, kilometraj, nivel combustibil) sau cu problema și reparația.": "No photos yet. Take photos at drop-off (bodywork, odometer, fuel level) or of the problem and the repair.",
+    "Vizită": "Visit",
+    // Status labels & line-item placeholders
     "TABLETĂ": "TABLET",
     "Conectează tableta": "Connect a tablet",
     "Se caută adresa calculatorului…": "Looking up this computer’s address…",
@@ -1145,6 +1150,11 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Status labels & line-item placeholders
+    "POZE": "FOTO",
+    "Poze cu mașina": "Foto dell’auto",
+    "Nicio poză încă. Fă poze la primire (caroserie, kilometraj, nivel combustibil) sau cu problema și reparația.": "Ancora nessuna foto. Scatta foto all’accettazione (carrozzeria, chilometri, livello carburante) o del problema e della riparazione.",
+    "Vizită": "Intervento",
     // Status labels & line-item placeholders
     "TABLETĂ": "TABLET",
     "Conectează tableta": "Collega il tablet",

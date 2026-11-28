@@ -27,6 +27,12 @@ import {
   ListVehiclesQueryParams,
   ListVehiclesResponse,
   RemoveServiceVisitPhotoParams,
+  AddVehiclePhotoBody,
+  AddVehiclePhotoParams,
+  AddVehiclePhotoResponse,
+  ListVehiclePhotosParams,
+  ListVehiclePhotosResponse,
+  RemoveVehiclePhotoParams,
   SendRemindersResponse,
   UpdateServiceVisitBody,
   UpdateServiceVisitParams,
@@ -43,6 +49,7 @@ import {
   serviceVisitPhotosTable,
   serviceVisitsTable,
   techniciansTable,
+  vehiclePhotosTable,
   vehiclesTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/requireAuth";
@@ -774,6 +781,95 @@ router.delete("/service-visit-photos/:photoId", requirePermission("serviceVisits
       ),
     )
     .returning();
+  if (!deleted) {
+    res.status(404).json({ error: "Photo not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
+// ---- Photos on the vehicle page: own photos + photos from the vehicle's visits ----
+async function vehicleInWorkshop(vehicleId: number, workshopId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ id: vehiclesTable.id })
+    .from(vehiclesTable)
+    .where(and(eq(vehiclesTable.id, vehicleId), eq(vehiclesTable.workshopId, workshopId)));
+  return !!row;
+}
+
+router.get("/vehicles/:id/photos", requirePermission("vehicles"), async (req, res): Promise<void> => {
+  const params = ListVehiclePhotosParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const wid = workshopIdOf(req);
+  if (!(await vehicleInWorkshop(params.data.id, wid))) {
+    res.status(404).json({ error: "Vehicle not found" });
+    return;
+  }
+  const own = await db
+    .select()
+    .from(vehiclePhotosTable)
+    .where(and(eq(vehiclePhotosTable.vehicleId, params.data.id), eq(vehiclePhotosTable.workshopId, wid)));
+  const fromVisits = await db
+    .select({
+      id: serviceVisitPhotosTable.id,
+      visitId: serviceVisitsTable.id,
+      visitIssue: serviceVisitsTable.issue,
+      dataUrl: serviceVisitPhotosTable.dataUrl,
+      caption: serviceVisitPhotosTable.caption,
+      createdAt: serviceVisitPhotosTable.createdAt,
+    })
+    .from(serviceVisitPhotosTable)
+    .innerJoin(serviceVisitsTable, eq(serviceVisitPhotosTable.serviceVisitId, serviceVisitsTable.id))
+    .where(and(eq(serviceVisitsTable.vehicleId, params.data.id), eq(serviceVisitsTable.workshopId, wid)));
+  const photos = [
+    ...own.map((p) => ({ id: p.id, source: "vehicle" as const, visitId: null, visitIssue: null, dataUrl: p.dataUrl, caption: p.caption, createdAt: p.createdAt })),
+    ...fromVisits.map((p) => ({ ...p, source: "visit" as const })),
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  res.json(ListVehiclePhotosResponse.parse(photos));
+});
+
+router.post("/vehicles/:id/photos", requirePermission("vehicles"), async (req, res): Promise<void> => {
+  const params = AddVehiclePhotoParams.safeParse(req.params);
+  const body = AddVehiclePhotoBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: (params.error ?? body.error)?.message });
+    return;
+  }
+  if (!body.data.dataUrl.startsWith("data:image/")) {
+    res.status(400).json({ error: "Fișierul trimis nu este o imagine." });
+    return;
+  }
+  const wid = workshopIdOf(req);
+  if (!(await vehicleInWorkshop(params.data.id, wid))) {
+    res.status(404).json({ error: "Vehicle not found" });
+    return;
+  }
+  const [photo] = await db
+    .insert(vehiclePhotosTable)
+    .values({ workshopId: wid, vehicleId: params.data.id, dataUrl: body.data.dataUrl, caption: body.data.caption ?? null })
+    .returning();
+  if (!photo) {
+    res.status(500).json({ error: "Photo could not be saved" });
+    return;
+  }
+  res.status(201).json(
+    AddVehiclePhotoResponse.parse({ id: photo.id, source: "vehicle", visitId: null, visitIssue: null, dataUrl: photo.dataUrl, caption: photo.caption, createdAt: photo.createdAt }),
+  );
+});
+
+router.delete("/vehicle-photos/:photoId", requirePermission("vehicles"), async (req, res): Promise<void> => {
+  const params = RemoveVehiclePhotoParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [deleted] = await db
+    .delete(vehiclePhotosTable)
+    .where(and(eq(vehiclePhotosTable.id, params.data.photoId), eq(vehiclePhotosTable.workshopId, workshopIdOf(req))))
+    .returning({ id: vehiclePhotosTable.id });
   if (!deleted) {
     res.status(404).json({ error: "Photo not found" });
     return;

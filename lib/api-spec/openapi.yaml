@@ -763,6 +763,57 @@ paths:
           description: Photo removed
         "404":
           description: Photo not found
+  /vehicles/{id}/photos:
+    get:
+      operationId: listVehiclePhotos
+      tags: [vehicles]
+      summary: All photos of a vehicle — added on the vehicle and from its service visits, newest first
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      responses:
+        "200":
+          description: Photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehiclePhoto"
+        "404":
+          description: Vehicle not found
+    post:
+      operationId: addVehiclePhoto
+      tags: [vehicles]
+      summary: Add a photo directly to a vehicle
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceVisitPhotoInput"
+      responses:
+        "201":
+          description: Added photo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehiclePhoto"
+        "404":
+          description: Vehicle not found
+  /vehicle-photos/{photoId}:
+    delete:
+      operationId: removeVehiclePhoto
+      tags: [vehicles]
+      summary: Remove a photo added directly to a vehicle
+      parameters:
+        - $ref: "#/components/parameters/ServiceVisitPhotoId"
+      responses:
+        "204":
+          description: Photo removed
+        "404":
+          description: Photo not found
   /activity-log:
     get:
       operationId: listActivityLog
@@ -1840,6 +1891,26 @@ components:
           type: string
         caption:
           type: ["string", "null"]
+    VehiclePhoto:
+      type: object
+      required: [id, source, visitId, visitIssue, dataUrl, caption, createdAt]
+      properties:
+        id:
+          type: integer
+        source:
+          type: string
+          enum: [vehicle, visit]
+          description: vehicle = added on the vehicle page; visit = added on one of its service visits
+        visitId:
+          type: ["integer", "null"]
+        visitIssue:
+          type: ["string", "null"]
+        dataUrl:
+          type: string
+        caption:
+          type: ["string", "null"]
+        createdAt:
+          type: string
     ActivityLogEntry:
       type: object
       required: [id, actorEmail, actorName, action, entityType, entityId, description, createdAt]

@@ -62,6 +62,7 @@ import type {
   TechnicianUpdate,
   Vehicle,
   VehicleInput,
+  VehiclePhoto,
   VehicleUpdate,
   WorkshopSettings,
   WorkshopSettingsUpdate
@@ -3407,6 +3408,226 @@ export const useRemoveServiceVisitPhoto = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRemoveServiceVisitPhotoMutationOptions(options));
+    }
+
+export const getListVehiclePhotosUrl = (id: number,) => {
+
+
+
+
+  return `/api/vehicles/${id}/photos`
+}
+
+/**
+ * @summary All photos of a vehicle — added on the vehicle and from its service visits, newest first
+ */
+export const listVehiclePhotos = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<VehiclePhoto[]> => {
+
+  return customFetch<VehiclePhoto[]>(getListVehiclePhotosUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListVehiclePhotosQueryKey = (id: number,) => {
+    return [
+    `/api/vehicles/${id}/photos`
+    ] as const;
+    }
+
+
+export const getListVehiclePhotosQueryOptions = <TData = Awaited<ReturnType<typeof listVehiclePhotos>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listVehiclePhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListVehiclePhotosQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listVehiclePhotos>>> = ({ signal }) => listVehiclePhotos(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listVehiclePhotos>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListVehiclePhotosQueryResult = NonNullable<Awaited<ReturnType<typeof listVehiclePhotos>>>
+export type ListVehiclePhotosQueryError = ErrorType<void>
+
+
+/**
+ * @summary All photos of a vehicle — added on the vehicle and from its service visits, newest first
+ */
+
+export function useListVehiclePhotos<TData = Awaited<ReturnType<typeof listVehiclePhotos>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listVehiclePhotos>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListVehiclePhotosQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAddVehiclePhotoUrl = (id: number,) => {
+
+
+
+
+  return `/api/vehicles/${id}/photos`
+}
+
+/**
+ * @summary Add a photo directly to a vehicle
+ */
+export const addVehiclePhoto = async (id: number,
+    serviceVisitPhotoInput: ServiceVisitPhotoInput, options?: Parameters<typeof customFetch>[1]): Promise<VehiclePhoto> => {
+
+  return customFetch<VehiclePhoto>(getAddVehiclePhotoUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(serviceVisitPhotoInput)
+  }
+);}
+
+
+
+
+
+export const getAddVehiclePhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addVehiclePhoto>>, TError,{id: number;data: BodyType<ServiceVisitPhotoInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addVehiclePhoto>>, TError,{id: number;data: BodyType<ServiceVisitPhotoInput>}, TContext> => {
+
+const mutationKey = ['addVehiclePhoto'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addVehiclePhoto>>, {id: number;data: BodyType<ServiceVisitPhotoInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addVehiclePhoto(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddVehiclePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof addVehiclePhoto>>>
+    export type AddVehiclePhotoMutationBody = BodyType<ServiceVisitPhotoInput>
+    export type AddVehiclePhotoMutationError = ErrorType<void>
+
+    /**
+ * @summary Add a photo directly to a vehicle
+ */
+export const useAddVehiclePhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addVehiclePhoto>>, TError,{id: number;data: BodyType<ServiceVisitPhotoInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addVehiclePhoto>>,
+        TError,
+        {id: number;data: BodyType<ServiceVisitPhotoInput>},
+        TContext
+      > => {
+      return useMutation(getAddVehiclePhotoMutationOptions(options));
+    }
+
+export const getRemoveVehiclePhotoUrl = (photoId: number,) => {
+
+
+
+
+  return `/api/vehicle-photos/${photoId}`
+}
+
+/**
+ * @summary Remove a photo added directly to a vehicle
+ */
+export const removeVehiclePhoto = async (photoId: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRemoveVehiclePhotoUrl(photoId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveVehiclePhotoMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeVehiclePhoto>>, TError,{photoId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeVehiclePhoto>>, TError,{photoId: number}, TContext> => {
+
+const mutationKey = ['removeVehiclePhoto'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeVehiclePhoto>>, {photoId: number}> = (props) => {
+          const {photoId} = props ?? {};
+
+          return  removeVehiclePhoto(photoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveVehiclePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof removeVehiclePhoto>>>
+
+    export type RemoveVehiclePhotoMutationError = ErrorType<void>
+
+    /**
+ * @summary Remove a photo added directly to a vehicle
+ */
+export const useRemoveVehiclePhoto = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeVehiclePhoto>>, TError,{photoId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof removeVehiclePhoto>>,
+        TError,
+        {photoId: number},
+        TContext
+      > => {
+      return useMutation(getRemoveVehiclePhotoMutationOptions(options));
     }
 
 export const getListActivityLogUrl = () => {

@@ -93,6 +93,8 @@ export * from './topIssue';
 export * from './vehicle';
 export * from './vehicleInput';
 export * from './vehicleInputStatus';
+export * from './vehiclePhoto';
+export * from './vehiclePhotoSource';
 export * from './vehicleStatus';
 export * from './vehicleUpdate';
 export * from './vehicleUpdateStatus';
