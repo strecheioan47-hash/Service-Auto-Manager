@@ -1,3 +1,4 @@
+import path from "node:path";
 import express, { type Express } from "express";
 import cors from "cors";
 import { clerkMiddleware } from "@clerk/express";
@@ -54,5 +55,29 @@ app.use(
 );
 
 app.use("/api", router);
+
+// Production on the workshop PC: one process serves both the API and the built
+// web app (STATIC_DIR = artifacts/service-auto-manager/dist/public). In
+// development Vite serves the web app instead and this is skipped.
+const staticDir = process.env["STATIC_DIR"];
+if (staticDir) {
+  const indexHtml = path.join(staticDir, "index.html");
+  app.use(
+    express.static(staticDir, {
+      index: false,
+      setHeaders: (res, file) => {
+        // Hashed build assets can be cached; the app shell and service worker must not be.
+        if (/[\\/]assets[\\/]/.test(file)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        else res.setHeader("Cache-Control", "no-cache");
+      },
+    }),
+  );
+  // Client-side routes (/vehicles, /team, …) all load the app shell.
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(indexHtml);
+  });
+}
 
 export default app;

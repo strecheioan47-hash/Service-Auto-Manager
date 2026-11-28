@@ -1319,6 +1319,14 @@ export const ListNotificationsResponse = zod.array(ListNotificationsResponseItem
 
 
 /**
+ * @summary Addresses on the local network where tablets can open the app
+ */
+export const GetNetworkInfoResponse = zod.object({
+  "urls": zod.array(zod.string()).describe('e.g. http:\/\/192.168.0.231:3000 — one per network adapter, Wi-Fi\/Ethernet first')
+})
+
+
+/**
  * @summary Full JSON export of every table in the workshop database (admin only)
  */
 export const DownloadBackupResponse = zod.object({

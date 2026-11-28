@@ -43,6 +43,7 @@ export * from './listVehiclesStatus';
 export * from './me';
 export * from './meRole';
 export * from './monthlyRevenuePoint';
+export * from './networkInfo';
 export * from './notification';
 export * from './notificationKind';
 export * from './notificationSeverity';

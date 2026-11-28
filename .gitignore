@@ -54,3 +54,6 @@ Thumbs.db
 
 # Local database backups (contain customer data)
 backups/
+
+# Server logs
+logs/

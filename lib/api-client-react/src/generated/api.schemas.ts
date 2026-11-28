@@ -1006,6 +1006,11 @@ export interface Notification {
   href: string;
 }
 
+export interface NetworkInfo {
+  /** e.g. http://192.168.0.231:3000 — one per network adapter, Wi-Fi/Ethernet first */
+  urls: string[];
+}
+
 export type BackupTablesItem = { [key: string]: unknown };
 
 export type BackupTables = {[key: string]: BackupTablesItem[]};

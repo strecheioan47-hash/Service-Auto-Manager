@@ -38,6 +38,7 @@ import type {
   InvoiceUpdate,
   ListVehiclesParams,
   Me,
+  NetworkInfo,
   Notification,
   Part,
   PartInput,
@@ -4060,6 +4061,83 @@ export function useListNotifications<TData = Awaited<ReturnType<typeof listNotif
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListNotificationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetNetworkInfoUrl = () => {
+
+
+
+
+  return `/api/network-info`
+}
+
+/**
+ * @summary Addresses on the local network where tablets can open the app
+ */
+export const getNetworkInfo = async ( options?: Parameters<typeof customFetch>[1]): Promise<NetworkInfo> => {
+
+  return customFetch<NetworkInfo>(getGetNetworkInfoUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNetworkInfoQueryKey = () => {
+    return [
+    `/api/network-info`
+    ] as const;
+    }
+
+
+export const getGetNetworkInfoQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkInfo>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkInfo>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNetworkInfoQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNetworkInfo>>> = ({ signal }) => getNetworkInfo({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNetworkInfo>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNetworkInfoQueryResult = NonNullable<Awaited<ReturnType<typeof getNetworkInfo>>>
+export type GetNetworkInfoQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Addresses on the local network where tablets can open the app
+ */
+
+export function useGetNetworkInfo<TData = Awaited<ReturnType<typeof getNetworkInfo>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNetworkInfo>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNetworkInfoQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
