@@ -498,6 +498,14 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'e.g. Bay 5',
     'Șterge puntea': 'Delete bay',
     Punte: 'Bay',
+    // Customer edit/delete
+    "Editează clientul": "Edit customer",
+    "Opțiuni client": "Customer options",
+    "Ștergi acest client?": "Delete this customer?",
+    "va fi eliminat împreună cu": "will be removed together with",
+    "și tot istoricul lor (vizite, devize, facturi, programări).": "and all their history (visits, estimates, invoices, appointments).",
+    "va fi eliminat din registru.": "will be removed from the registry.",
+    "Șterge clientul": "Delete customer",
     // Notifications & backup
     "Marchează ca citite": "Mark all as read",
     "Se încarcă…": "Loading…",
@@ -1013,6 +1021,14 @@ export const translations: Record<'ro' | 'en' | 'it', Record<string, string>> = 
     'ex. Punte 5': 'es. Ponte 5',
     'Șterge puntea': 'Elimina ponte',
     Punte: 'Ponte',
+    // Customer edit/delete
+    "Editează clientul": "Modifica cliente",
+    "Opțiuni client": "Opzioni cliente",
+    "Ștergi acest client?": "Eliminare questo cliente?",
+    "va fi eliminat împreună cu": "verrà eliminato insieme a",
+    "și tot istoricul lor (vizite, devize, facturi, programări).": "e tutto il loro storico (interventi, preventivi, fatture, appuntamenti).",
+    "va fi eliminat din registru.": "verrà eliminato dal registro.",
+    "Șterge clientul": "Elimina cliente",
     // Notifications & backup
     "Marchează ca citite": "Segna tutte come lette",
     "Se încarcă…": "Caricamento…",
