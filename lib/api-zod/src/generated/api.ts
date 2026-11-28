@@ -1160,3 +1160,28 @@ export const SendRemindersResponse = zod.object({
 })
 
 
+/**
+ * @summary Live notifications for the header bell, filtered by the current user role
+ */
+export const ListNotificationsResponseItem = zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['appointment_today', 'vehicle_ready', 'awaiting_approval', 'waiting_parts', 'estimate_pending', 'low_stock', 'service_due']),
+  "severity": zod.enum(['info', 'warning']),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "href": zod.string()
+})
+export const ListNotificationsResponse = zod.array(ListNotificationsResponseItem)
+
+
+/**
+ * @summary Full JSON export of every table in the workshop database (admin only)
+ */
+export const DownloadBackupResponse = zod.object({
+  "app": zod.string(),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "tables": zod.record(zod.string(), zod.array(zod.record(zod.string(), zod.unknown())))
+})
+
+

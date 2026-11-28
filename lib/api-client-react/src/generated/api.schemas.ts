@@ -883,6 +883,47 @@ export interface ReminderSendResult {
   skippedNoEmail: number;
 }
 
+export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
+
+
+export const NotificationKind = {
+  appointment_today: 'appointment_today',
+  vehicle_ready: 'vehicle_ready',
+  awaiting_approval: 'awaiting_approval',
+  waiting_parts: 'waiting_parts',
+  estimate_pending: 'estimate_pending',
+  low_stock: 'low_stock',
+  service_due: 'service_due',
+} as const;
+
+export type NotificationSeverity = typeof NotificationSeverity[keyof typeof NotificationSeverity];
+
+
+export const NotificationSeverity = {
+  info: 'info',
+  warning: 'warning',
+} as const;
+
+export interface Notification {
+  id: string;
+  kind: NotificationKind;
+  severity: NotificationSeverity;
+  title: string;
+  detail: string;
+  href: string;
+}
+
+export type BackupTablesItem = { [key: string]: unknown };
+
+export type BackupTables = {[key: string]: BackupTablesItem[]};
+
+export interface Backup {
+  app: string;
+  version: number;
+  createdAt: string;
+  tables: BackupTables;
+}
+
 export type ListVehiclesParams = {
 search?: string;
 status?: ListVehiclesStatus;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type * as React from 'react';
-import { Building2, Check, Clock3, Coins, Globe2, Palette, Percent } from 'lucide-react';
+import { Building2, Check, Clock3, Coins, DatabaseBackup, Download, Globe2, Palette, Percent } from 'lucide-react';
+import { downloadBackup } from '@workspace/api-client-react';
 import { useSettings, THEME_COLORS, type Currency, type Locale, type ThemeColor } from '@/lib/settings';
 
 const LANGUAGES: { value: Locale; label: string }[] = [
@@ -31,6 +32,28 @@ export default function SettingsPage() {
   const [vatRate, setVatRate] = useState('19');
   const [reminders, setReminders] = useState({ reminderDays: '30', reminderMileage: '1000' });
   const [savedSection, setSavedSection] = useState<string | null>(null);
+  const [backupState, setBackupState] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
+
+  const runBackup = async () => {
+    setBackupState('working');
+    try {
+      const backup = await downloadBackup();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `backup-tuscia-motors_${stamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupState('done');
+      setTimeout(() => setBackupState((current) => (current === 'done' ? 'idle' : current)), 3000);
+    } catch {
+      setBackupState('error');
+    }
+  };
 
   useEffect(() => {
     if (!workshop) return;
@@ -242,6 +265,25 @@ export default function SettingsPage() {
                   {workshop?.themeColor === key && <Check size={16} color="#fff" />}
                 </button>
               ))}
+            </div>
+          </section>
+
+          <section className="surface settings-card">
+            <div className="section-head">
+              <div>
+                <p className="eyebrow">{t('SIGURANȚĂ')}</p>
+                <h2><DatabaseBackup size={17} className="settings-heading-icon" />{t('Backup complet')}</h2>
+              </div>
+            </div>
+            <div className="backup-body">
+              <p>{t('Descarcă într-un singur fișier toate datele atelierului: clienți, mașini, vizite, poze, devize, facturi, stoc și jurnal. Păstrează fișierul pe un stick sau în cloud, ca plasă de siguranță.')}</p>
+              <div className="backup-actions">
+                <button type="button" className="button button-primary" onClick={runBackup} disabled={backupState === 'working'} data-testid="button-download-backup">
+                  <Download size={15} />{backupState === 'working' ? t('Se pregătește…') : t('Descarcă backup')}
+                </button>
+                {backupState === 'done' && <span className="settings-saved"><Check size={14} />{t('Backup descărcat')}</span>}
+                {backupState === 'error' && <span className="backup-error">{t('Backup-ul nu a reușit. Încearcă din nou.')}</span>}
+              </div>
             </div>
           </section>
         </div>

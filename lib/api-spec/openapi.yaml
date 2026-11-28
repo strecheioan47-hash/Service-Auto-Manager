@@ -794,6 +794,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ReminderSendResult"
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [dashboard]
+      summary: Live notifications for the header bell, filtered by the current user role
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+  /backup:
+    get:
+      operationId: downloadBackup
+      tags: [settings]
+      summary: Full JSON export of every table in the workshop database (admin only)
+      responses:
+        "200":
+          description: Backup file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Backup"
 components:
   parameters:
     VehicleId:
@@ -1776,4 +1802,38 @@ components:
           type: integer
         skippedNoEmail:
           type: integer
-
+    Notification:
+      type: object
+      required: [id, kind, severity, title, detail, href]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [appointment_today, vehicle_ready, awaiting_approval, waiting_parts, estimate_pending, low_stock, service_due]
+        severity:
+          type: string
+          enum: [info, warning]
+        title:
+          type: string
+        detail:
+          type: string
+        href:
+          type: string
+    Backup:
+      type: object
+      required: [app, version, createdAt, tables]
+      properties:
+        app:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+        tables:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              additionalProperties: true

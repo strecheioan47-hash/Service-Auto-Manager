@@ -9,6 +9,7 @@ import settingsRouter from "./settings";
 import teamRouter from "./team";
 import inventoryRouter from "./inventory";
 import portalRouter from "./portal";
+import systemRouter from "./system";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(appointmentsRouter);
 router.use(reportsRouter);
 router.use(settingsRouter);
 router.use(inventoryRouter);
+router.use(systemRouter);
 
 export default router;

@@ -25,6 +25,7 @@ import type {
 import { resizeImageToDataUrl } from '@/lib/image';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { AutocompleteInput } from '@/components/autocomplete-input';
+import { NotificationBell } from '@/components/notification-bell';
 import NotFound from '@/pages/not-found';
 import Estimates from '@/pages/estimates';
 import Technicians from '@/pages/technicians';
@@ -184,7 +185,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
     </aside>
     <div className="main-column">
-       <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>{workshopName}</span><span className="slash">/</span><strong>{t(pageTitle)}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> {todayLabel}</div><button className="icon-button" title={t('Notificări')} data-testid="button-notifications"><Bell size={18} /><span className="notification-dot" /></button><div className="top-avatar avatar">{initials}</div></div></header>
+       <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>{workshopName}</span><span className="slash">/</span><strong>{t(pageTitle)}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> {todayLabel}</div><NotificationBell /><div className="top-avatar avatar">{initials}</div></div></header>
       <main className="page-wrap">{children}</main>
     </div>
   </div>;
