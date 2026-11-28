@@ -22,6 +22,11 @@ router.patch("/settings", requirePermission("settings"), async (req, res): Promi
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  const logo = parsed.data.logoDataUrl;
+  if (logo != null && (!/^data:image\/(png|jpeg|webp);base64,/.test(logo) || logo.length > 600_000)) {
+    res.status(400).json({ error: "Logo-ul trebuie să fie o imagine PNG/JPG de cel mult ~400 KB." });
+    return;
+  }
 
   const [updated] = await db
     .update(workshopSettingsTable)

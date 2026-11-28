@@ -1,5 +1,5 @@
 import { createInsertSchema } from "drizzle-zod";
-import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
 
 export const workshopSettingsTable = pgTable("workshop_settings", {
@@ -14,10 +14,14 @@ export const workshopSettingsTable = pgTable("workshop_settings", {
   taxId: text("tax_id"),
   openTime: text("open_time").notNull().default("08:00"),
   closeTime: text("close_time").notNull().default("18:00"),
-  vatRate: integer("vat_rate").notNull().default(19),
+  vatRate: integer("vat_rate").notNull().default(21),
   reminderDays: integer("reminder_days").notNull().default(30),
   reminderMileage: integer("reminder_mileage").notNull().default(1000),
   themeColor: text("theme_color").notNull().default("turquoise"),
+  // false until the admin finishes the first-run setup wizard.
+  onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
+  // Workshop logo (resized image as a data URL), shown on estimates and invoices.
+  logoDataUrl: text("logo_data_url"),
 });
 
 export const insertWorkshopSettingsSchema = createInsertSchema(

@@ -1,5 +1,5 @@
-/** Resizes/compresses an image file client-side and returns a JPEG data URL. */
-export function resizeImageToDataUrl(file: File, maxSize = 1280, quality = 0.75): Promise<string> {
+/** Resizes an image file in the browser. Photos → JPEG; logos → PNG (keeps transparency). */
+export function resizeImageToDataUrl(file: File, maxSize = 1280, quality = 0.75, type: 'image/jpeg' | 'image/png' = 'image/jpeg'): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
@@ -17,7 +17,7 @@ export function resizeImageToDataUrl(file: File, maxSize = 1280, quality = 0.75)
         return;
       }
       ctx.drawImage(img, 0, 0, width, height);
-      resolve(canvas.toDataURL('image/jpeg', quality));
+      resolve(canvas.toDataURL(type, quality));
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);

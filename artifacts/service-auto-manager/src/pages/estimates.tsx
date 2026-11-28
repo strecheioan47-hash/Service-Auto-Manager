@@ -82,6 +82,8 @@ const printStyles = `
   * { box-sizing: border-box; }
   body { font-family: Arial, sans-serif; color: #1f2430; margin: 0; padding: 32px 40px; font-size: 13px; line-height: 1.5; }
   .doc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f2430; padding-bottom: 18px; margin-bottom: 24px; }
+  .doc-brand-wrap { display: flex; align-items: center; gap: 14px; }
+  .doc-logo { max-height: 56px; max-width: 140px; object-fit: contain; }
   .doc-brand { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
   .doc-brand small { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; color: #6b7280; margin-top: 2px; text-transform: uppercase; }
   .doc-title { text-align: right; }
@@ -124,9 +126,11 @@ function estimateItemsRows(items: { description: string; type: string; quantity:
   return items.map((item) => `<tr><td>${escapeHtml(item.description)}</td><td>${item.type === 'part' ? h.t('Piesă') : h.t('Manoperă')}</td><td class="num">${item.quantity}</td><td class="num">${h.money(item.unitPrice)}</td><td class="num">${h.money(item.total)}</td></tr>`).join('');
 }
 
+// The rate the document was actually computed with (it may differ from today's
+// setting if the VAT rate changed since).
 function docVatPercent(subtotal: number, vat: number, h: Helpers) {
-  if (h.workshop) return h.workshop.vatRate;
-  return subtotal > 0 ? Math.round((vat / subtotal) * 100) : 19;
+  if (subtotal > 0) return Math.round((vat / subtotal) * 100);
+  return h.workshop?.vatRate ?? 21;
 }
 
 function docBrandBlock(h: Helpers) {
@@ -134,7 +138,8 @@ function docBrandBlock(h: Helpers) {
   const contact = [h.workshop?.address, h.workshop?.phone, h.workshop?.taxId ? `${h.t('CUI')} ${h.workshop.taxId}` : null]
     .filter(Boolean)
     .join(' · ');
-  return `<div class="doc-brand">${escapeHtml(name)}<small>${contact ? escapeHtml(contact) : h.t('Service auto premium')}</small></div>`;
+  const logo = h.workshop?.logoDataUrl?.startsWith('data:image/') ? `<img class="doc-logo" src="${escapeHtml(h.workshop.logoDataUrl)}" alt="" />` : '';
+  return `<div class="doc-brand-wrap">${logo}<div class="doc-brand">${escapeHtml(name)}<small>${contact ? escapeHtml(contact) : h.t('Service auto premium')}</small></div></div>`;
 }
 
 function estimateDocumentHtml(estimate: Estimate, h: Helpers) {

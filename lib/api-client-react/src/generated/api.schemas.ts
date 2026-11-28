@@ -638,6 +638,9 @@ export interface WorkshopSettings {
   reminderDays: number;
   reminderMileage: number;
   themeColor: WorkshopSettingsThemeColor;
+  onboardingCompleted: boolean;
+  /** @nullable */
+  logoDataUrl: string | null;
 }
 
 export type WorkshopSettingsUpdateLocale = typeof WorkshopSettingsUpdateLocale[keyof typeof WorkshopSettingsUpdateLocale];
@@ -685,6 +688,9 @@ export interface WorkshopSettingsUpdate {
   reminderDays?: number;
   reminderMileage?: number;
   themeColor?: WorkshopSettingsUpdateThemeColor;
+  onboardingCompleted?: boolean;
+  /** @nullable */
+  logoDataUrl?: string | null;
 }
 
 export interface Permissions {

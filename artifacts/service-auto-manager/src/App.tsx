@@ -26,6 +26,7 @@ import { resizeImageToDataUrl } from '@/lib/image';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { AutocompleteInput } from '@/components/autocomplete-input';
 import { NotificationBell } from '@/components/notification-bell';
+import { OnboardingGate } from '@/components/onboarding-wizard';
 import NotFound from '@/pages/not-found';
 import Estimates from '@/pages/estimates';
 import Technicians from '@/pages/technicians';
@@ -199,6 +200,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="main-column">
        <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} data-testid="button-mobile-menu"><Menu size={20} /></button><div className="breadcrumb"><span>{workshopName}</span><span className="slash">/</span><strong>{t(pageTitle)}</strong></div><div className="top-actions"><div className="top-date"><CalendarDays size={15} /> {todayLabel}</div><NotificationBell /><div className="top-avatar avatar">{initials}</div></div></header>
       <main className="page-wrap">{children}</main>
+      <OnboardingGate />
     </div>
   </div>;
 }
@@ -463,7 +465,8 @@ function escapeHtmlLocal(value: string) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function printWorkOrder(visit: ServiceVisit, workshopName: string, t: (key: string) => string, formatDate: (value: string | null | undefined) => string) {
+function printWorkOrder(visit: ServiceVisit, workshopName: string, t: (key: string) => string, formatDate: (value: string | null | undefined) => string, logoDataUrl?: string | null) {
+  const logo = logoDataUrl?.startsWith('data:image/') ? `<img src="${escapeHtmlLocal(logoDataUrl)}" alt="" style="max-height:48px;max-width:120px;object-fit:contain" />` : '';
   const win = window.open('', '_blank', 'width=800,height=1000');
   if (!win) { window.alert(t('Permite ferestrele pop-up în browser ca să poți descărca sau tipări documentul.')); return; }
   const itemsRows = visit.items.map((item) => `<tr><td>${escapeHtmlLocal(item.description)}</td><td>${item.type === 'part' ? t('Piesă') : t('Manoperă')}</td><td>${item.quantity}</td></tr>`).join('');
@@ -477,7 +480,7 @@ function printWorkOrder(visit: ServiceVisit, workshopName: string, t: (key: stri
     ul { list-style: none; padding: 0; margin: 0; columns: 2; } li { padding: 4px 0; font-size: 12.5px; }
     @page { size: A4; margin: 14mm; }
   </style></head><body>
-    <div class="wo-head"><h1>${escapeHtmlLocal(workshopName)}</h1><span>${escapeHtmlLocal(t('Fișă de lucru'))} · ${escapeHtmlLocal(formatDate(visit.date))}</span></div>
+    <div class="wo-head" style="display:flex;align-items:center;gap:14px">${logo}<div><h1>${escapeHtmlLocal(workshopName)}</h1><span>${escapeHtmlLocal(t('Fișă de lucru'))} · ${escapeHtmlLocal(formatDate(visit.date))}</span></div></div>
     <div class="wo-meta">
       <div><h4>${escapeHtmlLocal(t('Client'))}</h4><p>${escapeHtmlLocal(visit.customerName)}</p></div>
       <div><h4>${escapeHtmlLocal(t('Autovehicul'))}</h4><p>${escapeHtmlLocal(visit.vehicleLabel)}</p></div>
@@ -551,7 +554,7 @@ function VisitDetailModal({ visit, technicians, onClose }: { visit: ServiceVisit
           ))}
         </div>
         <div className="modal-actions">
-          <button type="button" className="button button-secondary" onClick={() => printWorkOrder(visit, workshop?.name || 'Tuscia Motors', t, formatDate)} data-testid="button-print-work-order"><PrinterCheck size={16} />{t('Printează fișă de lucru')}</button>
+          <button type="button" className="button button-secondary" onClick={() => printWorkOrder(visit, workshop?.name || 'Tuscia Motors', t, formatDate, workshop?.logoDataUrl)} data-testid="button-print-work-order"><PrinterCheck size={16} />{t('Printează fișă de lucru')}</button>
           <button type="button" className="button button-primary" onClick={onClose} data-testid="button-close-visit-detail-footer">{t('Închide')}</button>
         </div>
       </div>

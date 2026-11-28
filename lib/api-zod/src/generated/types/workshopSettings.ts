@@ -25,4 +25,7 @@ export interface WorkshopSettings {
   reminderDays: number;
   reminderMileage: number;
   themeColor: WorkshopSettingsThemeColor;
+  onboardingCompleted: boolean;
+  /** @nullable */
+  logoDataUrl: string | null;
 }

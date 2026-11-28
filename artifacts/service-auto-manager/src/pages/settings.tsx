@@ -3,6 +3,8 @@ import type * as React from 'react';
 import { Building2, Check, Clock3, Coins, DatabaseBackup, Download, Globe2, Palette, Percent } from 'lucide-react';
 import { downloadBackup } from '@workspace/api-client-react';
 import { useSettings, THEME_COLORS, type Currency, type Locale, type ThemeColor } from '@/lib/settings';
+import { LogoPicker } from '@/components/onboarding-wizard';
+import { resizeImageToDataUrl } from '@/lib/image';
 
 const LANGUAGES: { value: Locale; label: string }[] = [
   { value: 'ro', label: 'Română' },
@@ -128,6 +130,22 @@ export default function SettingsPage() {
                   <span>{t('CUI')}</span>
                   <input className="text-input" value={profile.taxId} onChange={(e) => setProfile({ ...profile, taxId: e.target.value })} placeholder={t('Opțional')} data-testid="input-workshop-taxid" />
                 </label>
+                <div className="field field-wide">
+                  <span>{t('Logo (apare pe devize și facturi)')}</span>
+                  <LogoPicker
+                    value={workshop?.logoDataUrl ?? null}
+                    onPick={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      try {
+                        updateSettings({ logoDataUrl: await resizeImageToDataUrl(file, 400, 0.9, 'image/png') });
+                        flashSaved('profile');
+                      } catch { /* unreadable image: ignore */ }
+                    }}
+                    onRemove={() => { updateSettings({ logoDataUrl: null }); flashSaved('profile'); }}
+                  />
+                </div>
               </div>
               <div className="modal-actions" style={{ borderTop: 0, paddingTop: 4 }}>
                 {savedSection === 'profile' && <span className="settings-saved"><Check size={14} />{t('Salvat')}</span>}

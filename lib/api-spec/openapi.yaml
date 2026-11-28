@@ -1609,7 +1609,7 @@ components:
             $ref: "#/components/schemas/TechnicianPerformance"
     WorkshopSettings:
       type: object
-      required: [locale, currency, name, address, phone, taxId, openTime, closeTime, vatRate, reminderDays, reminderMileage, themeColor]
+      required: [locale, currency, name, address, phone, taxId, openTime, closeTime, vatRate, reminderDays, reminderMileage, themeColor, onboardingCompleted, logoDataUrl]
       properties:
         locale:
           type: string
@@ -1638,6 +1638,10 @@ components:
         themeColor:
           type: string
           enum: [turquoise, blue, green, amber, red]
+        onboardingCompleted:
+          type: boolean
+        logoDataUrl:
+          type: ["string", "null"]
     WorkshopSettingsUpdate:
       type: object
       properties:
@@ -1668,6 +1672,10 @@ components:
         themeColor:
           type: string
           enum: [turquoise, blue, green, amber, red]
+        onboardingCompleted:
+          type: boolean
+        logoDataUrl:
+          type: ["string", "null"]
     Permissions:
       type: object
       required: [dashboard, vehicles, customers, technicians, appointments, serviceVisits, billing, reports, settings, team, inventory]

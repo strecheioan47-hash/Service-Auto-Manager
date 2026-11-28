@@ -899,7 +899,9 @@ export const GetSettingsResponse = zod.object({
   "vatRate": zod.number().int(),
   "reminderDays": zod.number().int(),
   "reminderMileage": zod.number().int(),
-  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red'])
+  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red']),
+  "onboardingCompleted": zod.boolean(),
+  "logoDataUrl": zod.string().nullable()
 })
 
 
@@ -918,7 +920,9 @@ export const UpdateSettingsBody = zod.object({
   "vatRate": zod.number().int().optional(),
   "reminderDays": zod.number().int().optional(),
   "reminderMileage": zod.number().int().optional(),
-  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red']).optional()
+  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red']).optional(),
+  "onboardingCompleted": zod.boolean().optional(),
+  "logoDataUrl": zod.string().nullish()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -933,7 +937,9 @@ export const UpdateSettingsResponse = zod.object({
   "vatRate": zod.number().int(),
   "reminderDays": zod.number().int(),
   "reminderMileage": zod.number().int(),
-  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red'])
+  "themeColor": zod.enum(['turquoise', 'blue', 'green', 'amber', 'red']),
+  "onboardingCompleted": zod.boolean(),
+  "logoDataUrl": zod.string().nullable()
 })
 
 
