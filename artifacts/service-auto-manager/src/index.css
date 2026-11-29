@@ -730,3 +730,73 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .profile-menu-panel button { display: flex; align-items: center; gap: 9px; border: 0; background: transparent; padding: 9px 10px; font-size: 12px; color: hsl(var(--foreground)); cursor: pointer; text-align: left; }
 .profile-menu-panel button:hover { background: hsl(var(--muted)); }
 .profile-menu-panel button.danger { color: hsl(var(--destructive)); }
+
+/* ---------------------------------------------------------------- Anvelope */
+.tires-tabs { display: flex; gap: 4px; border-bottom: 1px solid hsl(var(--border)); margin-bottom: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tires-tab { border: 0; background: transparent; padding: 11px 16px; font: 600 12px var(--font-sans, inherit); color: hsl(var(--muted-foreground)); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; min-height: 44px; }
+.tires-tab:hover { color: hsl(var(--foreground)); }
+.tires-tab.active { color: hsl(var(--primary)); border-bottom-color: hsl(var(--primary)); }
+.tires-tab-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.tires-tab-head .page-description { margin: 0; max-width: 620px; }
+.text-warning { color: hsl(32 90% 38%); font-weight: 600; }
+.muted-dash { color: hsl(var(--muted-foreground)); }
+.tire-size-cell { font-size: 12px; }
+.tire-size-preview { margin: 4px 0 0; }
+.data-table-compact { min-width: 0; }
+.button.is-active { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+.season-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+.season-summer { background: hsl(42 95% 50% / .16); color: hsl(32 85% 33%); }
+.season-winter { background: hsl(205 85% 50% / .14); color: hsl(208 75% 36%); }
+.season-all_season { background: hsl(150 50% 40% / .14); color: hsl(152 55% 27%); }
+.tread-value { font: 600 11px var(--font-mono); white-space: nowrap; }
+.tread-ok { color: hsl(152 55% 30%); }
+.tread-warn { color: hsl(32 90% 38%); }
+.tread-bad { color: hsl(var(--destructive)); }
+.tread-alert { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.tread-alert.tread-warn { background: hsl(38 95% 50% / .15); }
+.tread-alert.tread-bad { background: hsl(var(--destructive) / .12); }
+.vehicle-tires-body { padding: 0 22px 20px; }
+.tire-current-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.wheel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
+.wheel-grid-spare { grid-template-columns: minmax(0, 1fr); max-width: 275px; margin-top: 10px; }
+.wheel-box { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid hsl(var(--border)); border-left-width: 4px; background: hsl(var(--card)); min-width: 0; }
+.wheel-box strong { font-size: 13px; }
+.wheel-pos { font: 600 9px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: hsl(var(--muted-foreground)); }
+.wheel-brand { font-size: 11px; color: hsl(var(--muted-foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wheel-stats { display: flex; gap: 12px; font-size: 11px; font-family: var(--font-mono); }
+.wheel-empty { color: hsl(var(--muted-foreground)); font-size: 11px; justify-content: center; border-style: dashed; }
+.tread-border-ok { border-left-color: hsl(152 55% 38%); }
+.tread-border-warn { border-left-color: hsl(36 95% 50%); }
+.tread-border-bad { border-left-color: hsl(var(--destructive)); }
+.tread-border-unknown { border-left-color: hsl(var(--border)); }
+.tire-history-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 8px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 12px; }
+.modal-card.modal-wide { width: min(820px, 100%); }
+.checkbox-line { display: flex; align-items: center; gap: 9px; font-size: 12px; margin: 14px 0 6px; cursor: pointer; min-height: 32px; }
+.checkbox-line input { width: 18px; height: 18px; accent-color: hsl(var(--primary)); }
+.wheel-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.wheel-fieldset { border: 1px solid hsl(var(--border)); padding: 6px 12px 12px; margin: 0; min-width: 0; }
+.wheel-fieldset legend { font: 600 9px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: hsl(var(--muted-foreground)); padding: 0 6px; }
+.wheel-fieldset .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.picker-backdrop { z-index: 60; }
+.picker-search { display: flex; align-items: center; gap: 9px; border: 1px solid hsl(var(--border)); padding: 0 12px; margin-bottom: 8px; color: hsl(var(--muted-foreground)); }
+.picker-search input { border: 0; outline: 0; background: transparent; width: 100%; font: inherit; font-size: 13px; padding: 11px 0; color: hsl(var(--foreground)); }
+.picker-hint { margin: 4px 0 10px; }
+.picker-list { display: flex; flex-direction: column; gap: 6px; max-height: 55dvh; overflow: auto; }
+.picker-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); text-align: left; }
+.picker-row > svg { color: hsl(var(--primary)); flex-shrink: 0; }
+.picker-row.is-disabled { opacity: .55; }
+.picker-row-button { cursor: pointer; font: inherit; width: 100%; min-height: 48px; }
+.picker-row-button:hover { border-color: hsl(var(--primary)); background: hsl(var(--primary) / .05); }
+.picker-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.picker-row-main span { font-size: 11px; color: hsl(var(--muted-foreground)); }
+.picker-stock { font-size: 11px; color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.picker-qty { width: 64px; flex-shrink: 0; }
+.visit-tire-note { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; }
+@media (max-width: 640px) {
+  .wheel-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .picker-row { flex-wrap: wrap; }
+  .picker-row-main { flex-basis: calc(100% - 40px); }
+}
+.estimate-items-head { flex-wrap: wrap; }
+.estimate-items-head h3 { white-space: nowrap; }
+.estimate-items-head .page-header-actions { justify-content: flex-end; gap: 6px; }

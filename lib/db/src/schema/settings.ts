@@ -22,6 +22,9 @@ export const workshopSettingsTable = pgTable("workshop_settings", {
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   // Workshop logo (resized image as a data URL), shown on estimates and invoices.
   logoDataUrl: text("logo_data_url"),
+  // true once the default tyre-shop price list was created (so deleting every
+  // entry does not bring the defaults back).
+  tireServicesSeeded: boolean("tire_services_seeded").notNull().default(false),
 });
 
 export const insertWorkshopSettingsSchema = createInsertSchema(

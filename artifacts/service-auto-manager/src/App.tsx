@@ -6,14 +6,14 @@ import { shadcn } from '@clerk/themes';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import {
   AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, CarFront, Camera, Check, ChevronDown,
-  CircleDollarSign, ClipboardList, Clock3, CreditCard, Download, Edit3, Gauge, History, ImageOff, LayoutDashboard, Link2,
+  CircleDollarSign, CircleDot, ClipboardList, Clock3, CreditCard, Download, Edit3, Gauge, History, ImageOff, LayoutDashboard, Link2,
   LogOut, Menu, MoreHorizontal, Package, Pencil, Phone, Plus, PrinterCheck, Search, Send, Settings2, ShieldCheck, Trash2, UserCog, UserRound,
   UsersRound, Wrench, X
 } from 'lucide-react';
 import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
 import {
   getGetDashboardQueryKey, getGetVehicleQueryKey, getListCustomersQueryKey, getListServiceVisitPhotosQueryKey,
-  getListServiceVisitsQueryKey, getListTechniciansQueryKey, getListVehiclesQueryKey, useAddServiceVisitPhoto,
+  getListServiceVisitsQueryKey, getListTechniciansQueryKey, getListTiresQueryKey, getListVehiclesQueryKey, useAddServiceVisitPhoto,
   useCreateCustomer, useUpdateCustomer, useDeleteCustomer, useCreateServiceVisit, useCreateVehicle, useDeleteVehicle, useGetCustomerShareLink, useGetDashboard,
   useGetVehicle, useListCustomers, useListServiceVisitPhotos, useListServiceVisits, useListTechnicians, useListVehicles,
   useRemoveServiceVisitPhoto, useSendReminders, useUpdateServiceVisit, useUpdateVehicle
@@ -29,6 +29,9 @@ import { NotificationBell } from '@/components/notification-bell';
 import { OnboardingGate } from '@/components/onboarding-wizard';
 import { UpdateBanner } from '@/components/update-banner';
 import { VehiclePhotosSection } from '@/components/vehicle-photos';
+import { VehicleTiresSection } from '@/components/vehicle-tires';
+import { TireServicePicker, TireStockPicker } from '@/components/visit-tire-pickers';
+import Tires from '@/pages/tires';
 import NotFound from '@/pages/not-found';
 import Estimates from '@/pages/estimates';
 import Technicians from '@/pages/technicians';
@@ -166,6 +169,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     { href: '/appointments', label: 'Programări', icon: CalendarClock, area: 'appointments' },
     { href: '/service-visits', label: 'Istoric service', icon: ClipboardList, area: 'serviceVisits' },
     { href: '/inventory', label: 'Stoc piese', icon: Package, area: 'inventory' },
+    { href: '/tires', label: 'Anvelope', icon: CircleDot, area: 'inventory' },
     { href: '/estimates', label: 'Devize & facturi', icon: CreditCard, area: 'billing' },
     { href: '/reports', label: 'Rapoarte', icon: BarChart3, area: 'reports' },
     { href: '/activity-log', label: 'Jurnal de activitate', icon: History, area: 'reports' },
@@ -178,6 +182,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     : location.startsWith('/technicians') ? 'Tehnicieni'
     : location.startsWith('/appointments') ? 'Programări'
     : location.startsWith('/inventory') ? 'Stoc piese'
+    : location.startsWith('/tires') ? 'Anvelope'
     : location.startsWith('/estimates') ? 'Devize & facturi'
     : location.startsWith('/reports') ? 'Rapoarte'
     : location.startsWith('/settings') ? 'Setări atelier'
@@ -317,6 +322,7 @@ function CustomerForm({ customer, onClose, onSaved }: { customer?: Customer; onC
 
 function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehicle[]; technicians: Technician[]; onClose: () => void; onSaved: () => void }) {
   const { t, formatMoney } = useSettings();
+  const { can } = usePermissions();
   const create = useCreateServiceVisit();
   const [vehicleId, setVehicleId] = useState(vehicles[0]?.id || 0);
   const [technicianId, setTechnicianId] = useState<number | null>(null);
@@ -325,7 +331,15 @@ function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehi
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [items, setItems] = useState<ServiceVisitItemInput[]>([{ type: 'part', description: '', quantity: 1, unitPrice: 0 }]);
   const [error, setError] = useState('');
+  const [picker, setPicker] = useState<'tires' | 'tireServices' | null>(null);
   const total = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+  // pieces of each stock tyre already on this (unsaved) work order
+  const reservedTires = items.reduce<Record<number, number>>((acc, item) => { if (item.tireId) acc[item.tireId] = (acc[item.tireId] ?? 0) + item.quantity; return acc; }, {});
+  // replaces the first empty line, otherwise appends
+  const addPickedItem = (item: ServiceVisitItemInput) => setItems(current => {
+    const emptyIndex = current.findIndex(x => !x.description.trim() && !x.unitPrice);
+    return emptyIndex >= 0 ? current.map((x, i) => (i === emptyIndex ? item : x)) : [...current, item];
+  });
   const updateItem = (index: number, key: keyof ServiceVisitItemInput, value: string) => {
     setItems(current => current.map((item, i) => {
       if (i !== index) return item;
@@ -339,7 +353,20 @@ function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehi
     if (!vehicleId || !issue.trim()) { setError(t('Selectează un autovehicul și descrie lucrarea.')); return; }
     if (!items.length || items.some(item => !item.description.trim() || item.quantity <= 0 || item.unitPrice < 0)) { setError(t('Completează fiecare poziție cu descriere, cantitate și preț.')); return; }
     const data: ServiceVisitInput = { vehicleId, technicianId, issue: issue.trim(), status, date, items };
-    create.mutate({ data }, { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListServiceVisitsQueryKey() }); queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() }); onSaved(); }, onError: () => setError(t('Salvarea a eșuat. Încearcă din nou.')) });
+    if (items.some(item => item.tireId && !Number.isInteger(item.quantity))) { setError(t('Anvelopele din stoc se pun pe fișă doar în bucăți întregi.')); return; }
+    create.mutate({ data }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListServiceVisitsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetDashboardQueryKey() });
+        if (items.some(item => item.tireId)) queryClient.invalidateQueries({ queryKey: getListTiresQueryKey() });
+        onSaved();
+      },
+      onError: (err) => {
+        const code = (err as { data?: { code?: string } } | null)?.data?.code;
+        if (code === 'tire_stock') { queryClient.invalidateQueries({ queryKey: getListTiresQueryKey() }); setError(t('Nu mai sunt destule anvelope în stoc pentru această fișă. Verifică stocul și cantitățile.')); }
+        else setError(t('Salvarea a eșuat. Încearcă din nou.'));
+      }
+    });
   };
   return <Modal eyebrow={t('FIȘĂ DE SERVICE')} title={t('Vizită nouă')} onClose={onClose}>
     <form onSubmit={submit}>
@@ -352,7 +379,11 @@ function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehi
       </div>
       <div className="estimate-items-head">
         <div><p className="eyebrow">{t('POZIȚII VIZITĂ')}</p><h3>{t('Piese și manoperă')}</h3></div>
-        <button type="button" className="button button-secondary button-compact" onClick={() => setItems(current => [...current, { type: 'part', description: '', quantity: 1, unitPrice: 0 }])} data-testid="button-add-visit-item"><Plus size={15} />{t('Adaugă poziție')}</button>
+        <div className="page-header-actions">
+          {can('inventory') && <button type="button" className="button button-secondary button-compact" onClick={() => setPicker('tireServices')} data-testid="button-visit-tire-service"><Wrench size={15} />{t('Vulcanizare')}</button>}
+          {can('inventory') && <button type="button" className="button button-secondary button-compact" onClick={() => setPicker('tires')} disabled={!vehicleId} title={!vehicleId ? t('Alege întâi autovehiculul') : undefined} data-testid="button-visit-tire-stock"><CircleDot size={15} />{t('Anvelope din stoc')}</button>}
+          <button type="button" className="button button-secondary button-compact" onClick={() => setItems(current => [...current, { type: 'part', description: '', quantity: 1, unitPrice: 0 }])} data-testid="button-add-visit-item"><Plus size={15} />{t('Adaugă poziție')}</button>
+        </div>
       </div>
       <div className="estimate-form-items">
         {items.map((item, index) => (
@@ -362,7 +393,7 @@ function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehi
               <option value="part">{t('Piesă')}</option>
               <option value="labor">{t('Manoperă')}</option>
             </select>
-            <input className="text-input item-description" value={item.description} onChange={e => updateItem(index, 'description', e.target.value)} placeholder={t('Descriere poziție')} aria-label={`${t('Descriere poziție')} ${index + 1}`} data-testid={`input-visit-item-description-${index}`} />
+            <input className="text-input item-description" value={item.description} onChange={e => updateItem(index, 'description', e.target.value)} placeholder={t('Descriere poziție')} aria-label={`${t('Descriere poziție')} ${index + 1}`} title={item.tireId ? t('Din stocul de anvelope — stocul scade la salvare') : undefined} data-testid={`input-visit-item-description-${index}`} />
             <input className="text-input item-quantity" type="number" min="0.01" step="0.01" value={item.quantity === 0 ? '' : item.quantity} onChange={e => updateItem(index, 'quantity', e.target.value)} placeholder={t('Cant.')} aria-label={`${t('Cantitate')} ${index + 1}`} data-testid={`input-visit-item-quantity-${index}`} />
             <input className="text-input item-price" type="number" min="0" step="0.01" value={item.unitPrice === 0 ? '' : item.unitPrice} onChange={e => updateItem(index, 'unitPrice', e.target.value)} placeholder={t('Preț')} aria-label={`${t('Preț unitar')} ${index + 1}`} data-testid={`input-visit-item-price-${index}`} />
             <strong className="item-total">{formatMoney(item.quantity * item.unitPrice)}</strong>
@@ -370,6 +401,9 @@ function VisitForm({ vehicles, technicians, onClose, onSaved }: { vehicles: Vehi
           </div>
         ))}
       </div>
+      {items.some(item => item.tireId) && <p className="settings-note visit-tire-note"><CircleDot size={13} /> {t('Anvelopele luate din stoc se scad automat din stoc când salvezi vizita.')}</p>}
+      {picker === 'tires' && <TireStockPicker vehicleId={vehicleId} reserved={reservedTires} onAdd={addPickedItem} onClose={() => setPicker(null)} />}
+      {picker === 'tireServices' && <TireServicePicker onAdd={addPickedItem} onClose={() => setPicker(null)} />}
       <div className="estimate-total-box"><div className="estimate-grand-total"><span>{t('Total vizită')}</span><strong data-testid="text-visit-total">{formatMoney(total)}</strong></div></div>
       {error && <p className="form-error">{error}</p>}
       <div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose} data-testid="button-cancel-visit">{t('Anulează')}</button><button className="button button-primary" disabled={create.isPending} data-testid="button-save-visit">{create.isPending ? t('Se salvează...') : t('Salvează vizita')}<ArrowRight size={16} /></button></div>
@@ -613,7 +647,7 @@ function VehicleDetail() {
   const changeStatus = (next: VehicleStatus) => update.mutate({ id: v.id, data: { status: next } }, { onSuccess: () => { queryClient.setQueryData(getGetVehicleQueryKey(v.id), (old: Vehicle | undefined) => old ? { ...old, status: next } : old); setSaved(true); setTimeout(() => setSaved(false), 2200); } });
   return <div className="page-enter"><Link href="/vehicles" className="back-link" data-testid="link-back-vehicles"><ArrowLeft size={16} />{t('Înapoi la autovehicule')}</Link><div className="detail-head"><div><p className="eyebrow">{t('FIȘĂ AUTOVEHICUL')} / #{String(v.id).padStart(4, '0')}</p><h1>{v.make} {v.model}</h1><div className="detail-meta"><span className="plate-chip">{v.plate}</span><span>{v.year}</span><span>·</span><span>{v.customerName}</span><StatusBadge status={v.status} /></div></div><div className="head-actions"><button className="button button-secondary" onClick={() => setModal(true)} data-testid="button-edit-detail"><Edit3 size={16} />{t('Editează fișa')}</button><div className="status-menu"><select value={v.status} onChange={e => changeStatus(e.target.value as VehicleStatus)} data-testid="select-detail-status"><StatusSelectOptions /></select><ChevronDown size={15} /></div></div></div>
     {saved && <div className="save-toast" data-testid="status-save-success"><Check size={16} />{t('Status actualizat')}</div>}
-    <div className="detail-layout"><div className="detail-main"><section className="surface vehicle-hero"><div className="vehicle-hero-top"><div className="large-car-avatar"><CarFront size={38} /></div><div><p className="eyebrow">{t('IDENTITATE VEHICUL')}</p><h2>{v.make} {v.model}</h2><span className="mono">{v.vin}</span></div><div className="hero-cost"><span>{t('Cost estimat')}</span><strong>{formatMoney(v.estimatedCost)}</strong></div></div><div className="spec-grid"><Spec label={t('Kilometraj')} value={`${formatNumber(v.mileage)} km`} icon={<Gauge size={16} />} /><Spec label={t('Combustibil')} value={t(v.fuel)} icon={<CircleDollarSign size={16} />} /><Spec label={t('Ultima vizită')} value={formatDate(v.lastVisit)} icon={<CalendarDays size={16} />} /><Spec label={t('Client')} value={v.customerName} icon={<UserRound size={16} />} /></div></section><VehicleDocuments vehicle={v} /><VehiclePhotosSection vehicleId={v.id} /><section className="surface issue-card"><div className="section-head"><div><p className="eyebrow">{t('NOTA MECANICULUI')}</p><h2>{t('Problemă raportată')}</h2></div><span className="issue-priority">{t('DESCHISĂ')}</span></div><p className="issue-large">{v.issue || t('Nu există o problemă notată pentru această fișă.')}</p></section><section className="surface"><div className="section-head"><div><p className="eyebrow">{t('CRONOLOGIE')}</p><h2>{t('Istoric service')}</h2></div><Link href="/service-visits" className="text-link" data-testid="link-detail-service-history">{t('Vezi toate')} <ArrowRight size={15} /></Link></div>{history.length ? <div className="visit-list detail-visits">{history.map(x => <VisitRow visit={x} key={x.id} />)}</div> : <EmptyPanel title={t('Nicio vizită înregistrată')} description={t('Adaugă prima lucrare pentru acest autovehicul din Istoric service.')} />}</section></div><aside className="detail-side"><section className="surface customer-card"><p className="eyebrow">{t('PROPRIETAR')}</p><div className="customer-profile"><div className="avatar avatar-large avatar-amber">{v.customerName.split(' ').map(x => x[0]).slice(0, 2).join('')}</div><div><h3>{v.customerName}</h3><span>{t('Client')} #{String(v.customerId).padStart(4, '0')}</span></div></div><div className="contact-line"><Phone size={15} /><span>{t('Contact client')}</span><ArrowRight size={14} /></div></section><section className="surface info-card"><p className="eyebrow">{t('REPER IDENTIFICARE')}</p><div className="info-row"><span>VIN</span><strong className="mono">{v.vin}</strong></div><div className="info-row"><span>{t('Număr')}</span><strong>{v.plate}</strong></div><div className="info-row"><span>{t('An')}</span><strong>{v.year}</strong></div><div className="info-row"><span>{t('Tehnician')}</span><strong>{v.technicianName || t('Neasignat')}</strong></div><div className="info-row"><span>{t('Revizie următoare')}</span><strong>{v.nextServiceDate ? formatDate(v.nextServiceDate) : v.nextServiceMileage ? `${formatNumber(v.nextServiceMileage)} km` : t('Nesetată')}</strong></div></section></aside></div>{modal && customers.data && <VehicleForm vehicle={v} customers={customers.data} technicians={technicians.data || []} onClose={() => setModal(false)} onSaved={() => { setModal(false); vehicle.refetch(); }} />}</div>;
+    <div className="detail-layout"><div className="detail-main"><section className="surface vehicle-hero"><div className="vehicle-hero-top"><div className="large-car-avatar"><CarFront size={38} /></div><div><p className="eyebrow">{t('IDENTITATE VEHICUL')}</p><h2>{v.make} {v.model}</h2><span className="mono">{v.vin}</span></div><div className="hero-cost"><span>{t('Cost estimat')}</span><strong>{formatMoney(v.estimatedCost)}</strong></div></div><div className="spec-grid"><Spec label={t('Kilometraj')} value={`${formatNumber(v.mileage)} km`} icon={<Gauge size={16} />} /><Spec label={t('Combustibil')} value={t(v.fuel)} icon={<CircleDollarSign size={16} />} /><Spec label={t('Ultima vizită')} value={formatDate(v.lastVisit)} icon={<CalendarDays size={16} />} /><Spec label={t('Client')} value={v.customerName} icon={<UserRound size={16} />} /></div></section><VehicleDocuments vehicle={v} /><VehicleTiresSection vehicleId={v.id} mileage={v.mileage} /><VehiclePhotosSection vehicleId={v.id} /><section className="surface issue-card"><div className="section-head"><div><p className="eyebrow">{t('NOTA MECANICULUI')}</p><h2>{t('Problemă raportată')}</h2></div><span className="issue-priority">{t('DESCHISĂ')}</span></div><p className="issue-large">{v.issue || t('Nu există o problemă notată pentru această fișă.')}</p></section><section className="surface"><div className="section-head"><div><p className="eyebrow">{t('CRONOLOGIE')}</p><h2>{t('Istoric service')}</h2></div><Link href="/service-visits" className="text-link" data-testid="link-detail-service-history">{t('Vezi toate')} <ArrowRight size={15} /></Link></div>{history.length ? <div className="visit-list detail-visits">{history.map(x => <VisitRow visit={x} key={x.id} />)}</div> : <EmptyPanel title={t('Nicio vizită înregistrată')} description={t('Adaugă prima lucrare pentru acest autovehicul din Istoric service.')} />}</section></div><aside className="detail-side"><section className="surface customer-card"><p className="eyebrow">{t('PROPRIETAR')}</p><div className="customer-profile"><div className="avatar avatar-large avatar-amber">{v.customerName.split(' ').map(x => x[0]).slice(0, 2).join('')}</div><div><h3>{v.customerName}</h3><span>{t('Client')} #{String(v.customerId).padStart(4, '0')}</span></div></div><div className="contact-line"><Phone size={15} /><span>{t('Contact client')}</span><ArrowRight size={14} /></div></section><section className="surface info-card"><p className="eyebrow">{t('REPER IDENTIFICARE')}</p><div className="info-row"><span>VIN</span><strong className="mono">{v.vin}</strong></div><div className="info-row"><span>{t('Număr')}</span><strong>{v.plate}</strong></div><div className="info-row"><span>{t('An')}</span><strong>{v.year}</strong></div><div className="info-row"><span>{t('Tehnician')}</span><strong>{v.technicianName || t('Neasignat')}</strong></div><div className="info-row"><span>{t('Revizie următoare')}</span><strong>{v.nextServiceDate ? formatDate(v.nextServiceDate) : v.nextServiceMileage ? `${formatNumber(v.nextServiceMileage)} km` : t('Nesetată')}</strong></div></section></aside></div>{modal && customers.data && <VehicleForm vehicle={v} customers={customers.data} technicians={technicians.data || []} onClose={() => setModal(false)} onSaved={() => { setModal(false); vehicle.refetch(); }} />}</div>;
 }
 function VehicleDocuments({ vehicle }: { vehicle: Vehicle }) {
   const { t, formatDate, workshop } = useSettings();
@@ -790,6 +824,7 @@ function AuthenticatedRouter() {
     <Route path="/appointments" component={() => <Protected area="appointments" component={Appointments} />} />
     <Route path="/service-visits" component={() => <Protected area="serviceVisits" component={ServiceVisits} />} />
     <Route path="/inventory" component={() => <Protected area="inventory" component={Inventory} />} />
+    <Route path="/tires" component={() => <Protected area="inventory" component={Tires} />} />
     <Route path="/estimates" component={() => <Protected area="billing" component={Estimates} />} />
     <Route path="/reports" component={() => <Protected area="reports" component={Reports} />} />
     <Route path="/settings" component={() => <Protected area="settings" component={SettingsPage} />} />

@@ -300,6 +300,11 @@ export interface ServiceVisitItemInput {
   description: string;
   quantity: number;
   unitPrice: number;
+  /**
+     * Tyre taken from the tyre stock; its quantity is decreased
+     * @nullable
+     */
+  tireId?: number | null;
 }
 
 export interface ServiceVisitInput {
@@ -892,6 +897,190 @@ export interface Part {
   quantity: number;
   reorderThreshold: number;
   unitPrice: number;
+}
+
+export type TireSeason = typeof TireSeason[keyof typeof TireSeason];
+
+
+export const TireSeason = {
+  summer: 'summer',
+  winter: 'winter',
+  all_season: 'all_season',
+} as const;
+
+export type TireCondition = typeof TireCondition[keyof typeof TireCondition];
+
+
+export const TireCondition = {
+  new: 'new',
+  used: 'used',
+} as const;
+
+export interface Tire {
+  id: number;
+  width: number;
+  profile: number;
+  rim: number;
+  /** @nullable */
+  loadSpeed: string | null;
+  brand: string;
+  /** @nullable */
+  model: string | null;
+  season: TireSeason;
+  condition: TireCondition;
+  /** @nullable */
+  dot: string | null;
+  /** @nullable */
+  treadMm: number | null;
+  quantity: number;
+  reorderThreshold: number;
+  unitPrice: number;
+}
+
+export type TireInputSeason = typeof TireInputSeason[keyof typeof TireInputSeason];
+
+
+export const TireInputSeason = {
+  summer: 'summer',
+  winter: 'winter',
+  all_season: 'all_season',
+} as const;
+
+export type TireInputCondition = typeof TireInputCondition[keyof typeof TireInputCondition];
+
+
+export const TireInputCondition = {
+  new: 'new',
+  used: 'used',
+} as const;
+
+export interface TireInput {
+  /**
+     * @minimum 100
+     * @maximum 400
+     */
+  width: number;
+  /**
+     * @minimum 20
+     * @maximum 100
+     */
+  profile: number;
+  /**
+     * @minimum 10
+     * @maximum 26
+     */
+  rim: number;
+  /** @nullable */
+  loadSpeed?: string | null;
+  /** @minLength 1 */
+  brand: string;
+  /** @nullable */
+  model?: string | null;
+  season: TireInputSeason;
+  condition: TireInputCondition;
+  /** @nullable */
+  dot?: string | null;
+  /** @nullable */
+  treadMm?: number | null;
+  /** @minimum 0 */
+  quantity: number;
+  /** @minimum 0 */
+  reorderThreshold: number;
+  /** @minimum 0 */
+  unitPrice: number;
+}
+
+export interface TireService {
+  id: number;
+  name: string;
+  price: number;
+  sortOrder: number;
+}
+
+export interface TireServiceInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 0 */
+  price: number;
+}
+
+export type TireWheelPosition = typeof TireWheelPosition[keyof typeof TireWheelPosition];
+
+
+export const TireWheelPosition = {
+  FL: 'FL',
+  FR: 'FR',
+  RL: 'RL',
+  RR: 'RR',
+  SPARE: 'SPARE',
+} as const;
+
+export interface TireWheel {
+  position: TireWheelPosition;
+  size: string;
+  /** @nullable */
+  brand: string | null;
+  /** @nullable */
+  dot: string | null;
+  /** @nullable */
+  treadMm: number | null;
+  /** @nullable */
+  pressureBar: number | null;
+}
+
+export type VehicleTireRecordKind = typeof VehicleTireRecordKind[keyof typeof VehicleTireRecordKind];
+
+
+export const VehicleTireRecordKind = {
+  mounted: 'mounted',
+  check: 'check',
+} as const;
+
+export interface VehicleTireRecord {
+  id: number;
+  vehicleId: number;
+  date: string;
+  /** @nullable */
+  mileage: number | null;
+  kind: VehicleTireRecordKind;
+  /** @nullable */
+  season: string | null;
+  /** @nullable */
+  note: string | null;
+  wheels: TireWheel[];
+}
+
+export type VehicleTireRecordInputKind = typeof VehicleTireRecordInputKind[keyof typeof VehicleTireRecordInputKind];
+
+
+export const VehicleTireRecordInputKind = {
+  mounted: 'mounted',
+  check: 'check',
+} as const;
+
+export interface VehicleTireRecordInput {
+  /** @minLength 10 */
+  date: string;
+  /** @nullable */
+  mileage?: number | null;
+  kind: VehicleTireRecordInputKind;
+  /** @nullable */
+  season?: string | null;
+  /** @nullable */
+  note?: string | null;
+  /**
+     * @minItems 1
+     * @maxItems 5
+     */
+  wheels: TireWheel[];
+}
+
+export interface TireSheetSummary {
+  vehicleId: number;
+  vehicleLabel: string;
+  plate: string;
+  customerName: string;
+  record: VehicleTireRecord;
 }
 
 export interface PartInput {

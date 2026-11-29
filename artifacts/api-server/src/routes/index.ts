@@ -11,6 +11,7 @@ import inventoryRouter from "./inventory";
 import portalRouter from "./portal";
 import systemRouter from "./system";
 import exportsRouter from "./exports";
+import tiresRouter from "./tires";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(settingsRouter);
 router.use(inventoryRouter);
 router.use(systemRouter);
 router.use(exportsRouter);
+router.use(tiresRouter);
 
 export default router;

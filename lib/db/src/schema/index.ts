@@ -23,4 +23,4 @@ export * from "./settings";
 export * from "./team";
 export * from "./activity";
 export * from "./photos";
-export * from "./inventory";
+export * from "./inventory";export * from "./tires";

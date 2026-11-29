@@ -492,7 +492,8 @@ export const CreateServiceVisitBody = zod.object({
   "type": zod.enum(['part', 'labor']),
   "description": zod.string(),
   "quantity": zod.number(),
-  "unitPrice": zod.number()
+  "unitPrice": zod.number(),
+  "tireId": zod.number().int().nullish().describe('Tyre taken from the tyre stock; its quantity is decreased')
 })).min(1)
 })
 
@@ -1208,6 +1209,334 @@ export const RemoveVehiclePhotoParams = zod.object({
 })
 
 export const RemoveVehiclePhotoResponse = zod.void()
+
+
+/**
+ * @summary List the tyre stock
+ */
+export const ListTiresResponseItem = zod.object({
+  "id": zod.number().int(),
+  "width": zod.number().int(),
+  "profile": zod.number().int(),
+  "rim": zod.number().int(),
+  "loadSpeed": zod.string().nullable(),
+  "brand": zod.string(),
+  "model": zod.string().nullable(),
+  "season": zod.enum(['summer', 'winter', 'all_season']),
+  "condition": zod.enum(['new', 'used']),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+export const ListTiresResponse = zod.array(ListTiresResponseItem)
+
+
+/**
+ * @summary Add tyres to stock
+ */
+export const createTireBodyWidthMin = 100;
+export const createTireBodyWidthMax = 400;
+
+export const createTireBodyProfileMin = 20;
+export const createTireBodyProfileMax = 100;
+
+export const createTireBodyRimMin = 10;
+export const createTireBodyRimMax = 26;
+
+
+export const createTireBodyQuantityMin = 0;
+
+export const createTireBodyReorderThresholdMin = 0;
+
+export const createTireBodyUnitPriceMin = 0;
+
+
+
+export const CreateTireBody = zod.object({
+  "width": zod.number().int().min(createTireBodyWidthMin).max(createTireBodyWidthMax),
+  "profile": zod.number().int().min(createTireBodyProfileMin).max(createTireBodyProfileMax),
+  "rim": zod.number().int().min(createTireBodyRimMin).max(createTireBodyRimMax),
+  "loadSpeed": zod.string().nullish(),
+  "brand": zod.string().min(1),
+  "model": zod.string().nullish(),
+  "season": zod.enum(['summer', 'winter', 'all_season']),
+  "condition": zod.enum(['new', 'used']),
+  "dot": zod.string().nullish(),
+  "treadMm": zod.number().nullish(),
+  "quantity": zod.number().int().min(createTireBodyQuantityMin),
+  "reorderThreshold": zod.number().int().min(createTireBodyReorderThresholdMin),
+  "unitPrice": zod.number().min(createTireBodyUnitPriceMin)
+})
+
+export const CreateTireResponse = zod.object({
+  "id": zod.number().int(),
+  "width": zod.number().int(),
+  "profile": zod.number().int(),
+  "rim": zod.number().int(),
+  "loadSpeed": zod.string().nullable(),
+  "brand": zod.string(),
+  "model": zod.string().nullable(),
+  "season": zod.enum(['summer', 'winter', 'all_season']),
+  "condition": zod.enum(['new', 'used']),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+
+
+/**
+ * @summary Update a tyre stock entry
+ */
+export const UpdateTireParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const updateTireBodyWidthMin = 100;
+export const updateTireBodyWidthMax = 400;
+
+export const updateTireBodyProfileMin = 20;
+export const updateTireBodyProfileMax = 100;
+
+export const updateTireBodyRimMin = 10;
+export const updateTireBodyRimMax = 26;
+
+
+export const updateTireBodyQuantityMin = 0;
+
+export const updateTireBodyReorderThresholdMin = 0;
+
+export const updateTireBodyUnitPriceMin = 0;
+
+
+
+export const UpdateTireBody = zod.object({
+  "width": zod.number().int().min(updateTireBodyWidthMin).max(updateTireBodyWidthMax),
+  "profile": zod.number().int().min(updateTireBodyProfileMin).max(updateTireBodyProfileMax),
+  "rim": zod.number().int().min(updateTireBodyRimMin).max(updateTireBodyRimMax),
+  "loadSpeed": zod.string().nullish(),
+  "brand": zod.string().min(1),
+  "model": zod.string().nullish(),
+  "season": zod.enum(['summer', 'winter', 'all_season']),
+  "condition": zod.enum(['new', 'used']),
+  "dot": zod.string().nullish(),
+  "treadMm": zod.number().nullish(),
+  "quantity": zod.number().int().min(updateTireBodyQuantityMin),
+  "reorderThreshold": zod.number().int().min(updateTireBodyReorderThresholdMin),
+  "unitPrice": zod.number().min(updateTireBodyUnitPriceMin)
+})
+
+export const UpdateTireResponse = zod.object({
+  "id": zod.number().int(),
+  "width": zod.number().int(),
+  "profile": zod.number().int(),
+  "rim": zod.number().int(),
+  "loadSpeed": zod.string().nullable(),
+  "brand": zod.string(),
+  "model": zod.string().nullable(),
+  "season": zod.enum(['summer', 'winter', 'all_season']),
+  "condition": zod.enum(['new', 'used']),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "quantity": zod.number().int(),
+  "reorderThreshold": zod.number().int(),
+  "unitPrice": zod.number()
+})
+
+
+/**
+ * @summary Remove a tyre stock entry
+ */
+export const DeleteTireParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteTireResponse = zod.void()
+
+
+/**
+ * @summary Tyre-shop price list (created with defaults the first time)
+ */
+export const ListTireServicesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "sortOrder": zod.number().int()
+})
+export const ListTireServicesResponse = zod.array(ListTireServicesResponseItem)
+
+
+/**
+ * @summary Add a tyre-shop job to the price list
+ */
+
+export const createTireServiceBodyPriceMin = 0;
+
+
+
+export const CreateTireServiceBody = zod.object({
+  "name": zod.string().min(1),
+  "price": zod.number().min(createTireServiceBodyPriceMin)
+})
+
+export const CreateTireServiceResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "sortOrder": zod.number().int()
+})
+
+
+/**
+ * @summary Update a tyre-shop job
+ */
+export const UpdateTireServiceParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+
+export const updateTireServiceBodyPriceMin = 0;
+
+
+
+export const UpdateTireServiceBody = zod.object({
+  "name": zod.string().min(1),
+  "price": zod.number().min(updateTireServiceBodyPriceMin)
+})
+
+export const UpdateTireServiceResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "price": zod.number(),
+  "sortOrder": zod.number().int()
+})
+
+
+/**
+ * @summary Remove a tyre-shop job
+ */
+export const DeleteTireServiceParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteTireServiceResponse = zod.void()
+
+
+/**
+ * @summary The current tyre sheet of every vehicle that has one
+ */
+export const ListLatestTireRecordsResponseItem = zod.object({
+  "vehicleId": zod.number().int(),
+  "vehicleLabel": zod.string(),
+  "plate": zod.string(),
+  "customerName": zod.string(),
+  "record": zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "date": zod.string(),
+  "mileage": zod.number().int().nullable(),
+  "kind": zod.enum(['mounted', 'check']),
+  "season": zod.string().nullable(),
+  "note": zod.string().nullable(),
+  "wheels": zod.array(zod.object({
+  "position": zod.enum(['FL', 'FR', 'RL', 'RR', 'SPARE']),
+  "size": zod.string(),
+  "brand": zod.string().nullable(),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "pressureBar": zod.number().nullable()
+}))
+})
+})
+export const ListLatestTireRecordsResponse = zod.array(ListLatestTireRecordsResponseItem)
+
+
+/**
+ * @summary Tyre sheet history of a vehicle, newest first
+ */
+export const ListVehicleTireRecordsParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const ListVehicleTireRecordsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "date": zod.string(),
+  "mileage": zod.number().int().nullable(),
+  "kind": zod.enum(['mounted', 'check']),
+  "season": zod.string().nullable(),
+  "note": zod.string().nullable(),
+  "wheels": zod.array(zod.object({
+  "position": zod.enum(['FL', 'FR', 'RL', 'RR', 'SPARE']),
+  "size": zod.string(),
+  "brand": zod.string().nullable(),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "pressureBar": zod.number().nullable()
+}))
+})
+export const ListVehicleTireRecordsResponse = zod.array(ListVehicleTireRecordsResponseItem)
+
+
+/**
+ * @summary Record mounted tyres or a tyre check on a vehicle
+ */
+export const AddVehicleTireRecordParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const addVehicleTireRecordBodyDateMin = 10;
+
+export const addVehicleTireRecordBodyWheelsMax = 5;
+
+
+
+export const AddVehicleTireRecordBody = zod.object({
+  "date": zod.string().min(addVehicleTireRecordBodyDateMin),
+  "mileage": zod.number().int().nullish(),
+  "kind": zod.enum(['mounted', 'check']),
+  "season": zod.string().nullish(),
+  "note": zod.string().nullish(),
+  "wheels": zod.array(zod.object({
+  "position": zod.enum(['FL', 'FR', 'RL', 'RR', 'SPARE']),
+  "size": zod.string(),
+  "brand": zod.string().nullable(),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "pressureBar": zod.number().nullable()
+})).min(1).max(addVehicleTireRecordBodyWheelsMax)
+})
+
+export const AddVehicleTireRecordResponse = zod.object({
+  "id": zod.number().int(),
+  "vehicleId": zod.number().int(),
+  "date": zod.string(),
+  "mileage": zod.number().int().nullable(),
+  "kind": zod.enum(['mounted', 'check']),
+  "season": zod.string().nullable(),
+  "note": zod.string().nullable(),
+  "wheels": zod.array(zod.object({
+  "position": zod.enum(['FL', 'FR', 'RL', 'RR', 'SPARE']),
+  "size": zod.string(),
+  "brand": zod.string().nullable(),
+  "dot": zod.string().nullable(),
+  "treadMm": zod.number().nullable(),
+  "pressureBar": zod.number().nullable()
+}))
+})
+
+
+/**
+ * @summary Remove a tyre sheet record
+ */
+export const DeleteVehicleTireRecordParams = zod.object({
+  "recordId": zod.coerce.number().int()
+})
+
+export const DeleteVehicleTireRecordResponse = zod.void()
 
 
 /**

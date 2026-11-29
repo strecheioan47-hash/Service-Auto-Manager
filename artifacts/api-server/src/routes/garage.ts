@@ -49,6 +49,7 @@ import {
   serviceVisitPhotosTable,
   serviceVisitsTable,
   techniciansTable,
+  tiresTable,
   vehiclePhotosTable,
   vehiclesTable,
 } from "@workspace/db";
@@ -597,32 +598,78 @@ router.post("/service-visits", requirePermission("serviceVisits"), async (req, r
     res.status(400).json(crossWorkshop(foreign));
     return;
   }
-  const [visit] = await db.insert(serviceVisitsTable).values({
-    workshopId: wid,
-    vehicleId: parsed.data.vehicleId,
-    technicianId: parsed.data.technicianId ?? null,
-    issue: parsed.data.issue,
-    status: parsed.data.status,
-    serviceDate: parsed.data.date,
-    total: String(total),
-    laborHours: String(parsed.data.laborHours ?? 0),
-    checklist: defaultChecklist(),
-  }).returning();
+
+  // Tyres taken from the tyre stock: whole pieces only, summed per tyre.
+  const tireNeeds = new Map<number, number>();
+  for (const item of lineItems) {
+    if (item.tireId == null) continue;
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+      res.status(400).json({ error: "Anvelopele din stoc se pun pe fișă doar în bucăți întregi." });
+      return;
+    }
+    tireNeeds.set(item.tireId, (tireNeeds.get(item.tireId) ?? 0) + item.quantity);
+  }
+
+  class StockError extends Error {}
+  let visit: typeof serviceVisitsTable.$inferSelect | undefined;
+  try {
+    visit = await db.transaction(async (tx) => {
+      for (const [tireId, needed] of tireNeeds) {
+        // Atomic check-and-decrease: fails if another tyre of the same stock was
+        // sold meanwhile or the tyre belongs to another workshop.
+        const [left] = await tx
+          .update(tiresTable)
+          .set({ quantity: sql`${tiresTable.quantity} - ${needed}` })
+          .where(and(eq(tiresTable.id, tireId), eq(tiresTable.workshopId, wid), sql`${tiresTable.quantity} >= ${needed}`))
+          .returning({ id: tiresTable.id });
+        if (!left) {
+          const [tire] = await tx
+            .select()
+            .from(tiresTable)
+            .where(and(eq(tiresTable.id, tireId), eq(tiresTable.workshopId, wid)));
+          throw new StockError(
+            tire
+              ? `Stoc insuficient: ${tire.brand} ${tire.width}/${tire.profile} R${tire.rim} — mai sunt ${tire.quantity} buc., ai cerut ${needed}.`
+              : "Anvelopa aleasă nu mai există în stoc.",
+          );
+        }
+      }
+      const [created] = await tx.insert(serviceVisitsTable).values({
+        workshopId: wid,
+        vehicleId: parsed.data.vehicleId,
+        technicianId: parsed.data.technicianId ?? null,
+        issue: parsed.data.issue,
+        status: parsed.data.status,
+        serviceDate: parsed.data.date,
+        total: String(total),
+        laborHours: String(parsed.data.laborHours ?? 0),
+        checklist: defaultChecklist(),
+      }).returning();
+      if (!created) throw new Error("Service visit could not be created");
+      await tx.insert(serviceVisitItemsTable).values(
+        lineItems.map((item) => ({
+          serviceVisitId: created.id,
+          type: item.type,
+          description: item.description,
+          quantity: String(item.quantity),
+          unitPrice: String(item.unitPrice),
+          total: String(item.total),
+          tireId: item.tireId ?? null,
+        })),
+      );
+      return created;
+    });
+  } catch (err) {
+    if (err instanceof StockError) {
+      res.status(409).json({ error: err.message, code: "tire_stock" });
+      return;
+    }
+    throw err;
+  }
   if (!visit) {
     res.status(500).json({ error: "Service visit could not be created" });
     return;
   }
-
-  await db.insert(serviceVisitItemsTable).values(
-    lineItems.map((item) => ({
-      serviceVisitId: visit.id,
-      type: item.type,
-      description: item.description,
-      quantity: String(item.quantity),
-      unitPrice: String(item.unitPrice),
-      total: String(item.total),
-    })),
-  );
 
   const [row] = await visitsWithTechnicianQuery(wid, eq(serviceVisitsTable.id, visit.id));
   if (!row) {

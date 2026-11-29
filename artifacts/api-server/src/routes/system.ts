@@ -17,6 +17,9 @@ import {
   serviceVisitsTable,
   teamMembersTable,
   techniciansTable,
+  tireServicesTable,
+  tiresTable,
+  vehicleTireRecordsTable,
   vehiclePhotosTable,
   vehiclesTable,
   workshopSettingsTable,
@@ -215,6 +218,17 @@ router.get("/notifications", async (req, res): Promise<void> => {
         href: "/inventory",
       });
     }
+    const tires = await db.select().from(tiresTable).where(eq(tiresTable.workshopId, wid));
+    for (const t of tires.filter((tire) => tire.quantity <= tire.reorderThreshold)) {
+      items.push({
+        id: `low-tires-${t.id}-${t.quantity}`,
+        kind: "low_stock",
+        severity: "warning",
+        title: t.quantity === 0 ? "Anvelope epuizate" : "Stoc scăzut de anvelope",
+        detail: `${t.brand} ${t.width}/${t.profile} R${t.rim} · ${t.quantity} buc. rămase (minim ${t.reorderThreshold})`,
+        href: "/tires",
+      });
+    }
   }
 
   if (can("dashboard")) {
@@ -300,6 +314,9 @@ router.get("/backup", requirePermission("settings"), async (req, res): Promise<v
     estimate_items: await db.select().from(estimateItemsTable).where(inArray(estimateItemsTable.estimateId, estimateIds)),
     invoices: await db.select().from(invoicesTable).where(eq(invoicesTable.workshopId, wid)),
     parts_inventory: await db.select().from(partsInventoryTable).where(eq(partsInventoryTable.workshopId, wid)),
+    tires: await db.select().from(tiresTable).where(eq(tiresTable.workshopId, wid)),
+    tire_services: await db.select().from(tireServicesTable).where(eq(tireServicesTable.workshopId, wid)),
+    vehicle_tire_records: await db.select().from(vehicleTireRecordsTable).where(eq(vehicleTireRecordsTable.workshopId, wid)),
     activity_log: await db.select().from(activityLogTable).where(eq(activityLogTable.workshopId, wid)),
   };
   await logActivity(req, {

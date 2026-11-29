@@ -34,6 +34,8 @@ tags:
     description: Team members and permissions operations
   - name: inventory
     description: Parts inventory operations
+  - name: tires
+    description: Tyre stock, tyre-shop price list and tyre sheets
   - name: portal
     description: Public customer portal operations
 paths:
@@ -814,6 +816,199 @@ paths:
           description: Photo removed
         "404":
           description: Photo not found
+  /tires:
+    get:
+      operationId: listTires
+      tags: [tires]
+      summary: List the tyre stock
+      responses:
+        "200":
+          description: Tyres
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tire"
+    post:
+      operationId: createTire
+      tags: [tires]
+      summary: Add tyres to stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TireInput"
+      responses:
+        "201":
+          description: Created tyre
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tire"
+  /tires/{id}:
+    patch:
+      operationId: updateTire
+      tags: [tires]
+      summary: Update a tyre stock entry
+      parameters:
+        - $ref: "#/components/parameters/TireId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TireInput"
+      responses:
+        "200":
+          description: Updated tyre
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tire"
+        "404":
+          description: Tyre not found
+    delete:
+      operationId: deleteTire
+      tags: [tires]
+      summary: Remove a tyre stock entry
+      parameters:
+        - $ref: "#/components/parameters/TireId"
+      responses:
+        "204":
+          description: Tyre removed
+        "404":
+          description: Tyre not found
+  /tire-services:
+    get:
+      operationId: listTireServices
+      tags: [tires]
+      summary: Tyre-shop price list (created with defaults the first time)
+      responses:
+        "200":
+          description: Tyre-shop jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TireService"
+    post:
+      operationId: createTireService
+      tags: [tires]
+      summary: Add a tyre-shop job to the price list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TireServiceInput"
+      responses:
+        "201":
+          description: Created job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TireService"
+  /tire-services/{id}:
+    patch:
+      operationId: updateTireService
+      tags: [tires]
+      summary: Update a tyre-shop job
+      parameters:
+        - $ref: "#/components/parameters/TireServiceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TireServiceInput"
+      responses:
+        "200":
+          description: Updated job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TireService"
+        "404":
+          description: Job not found
+    delete:
+      operationId: deleteTireService
+      tags: [tires]
+      summary: Remove a tyre-shop job
+      parameters:
+        - $ref: "#/components/parameters/TireServiceId"
+      responses:
+        "204":
+          description: Job removed
+        "404":
+          description: Job not found
+  /tire-records/latest:
+    get:
+      operationId: listLatestTireRecords
+      tags: [tires]
+      summary: The current tyre sheet of every vehicle that has one
+      responses:
+        "200":
+          description: Latest record per vehicle
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TireSheetSummary"
+  /vehicles/{id}/tire-records:
+    get:
+      operationId: listVehicleTireRecords
+      tags: [tires]
+      summary: Tyre sheet history of a vehicle, newest first
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      responses:
+        "200":
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehicleTireRecord"
+        "404":
+          description: Vehicle not found
+    post:
+      operationId: addVehicleTireRecord
+      tags: [tires]
+      summary: Record mounted tyres or a tyre check on a vehicle
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VehicleTireRecordInput"
+      responses:
+        "201":
+          description: Created record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleTireRecord"
+        "404":
+          description: Vehicle not found
+  /vehicle-tire-records/{recordId}:
+    delete:
+      operationId: deleteVehicleTireRecord
+      tags: [tires]
+      summary: Remove a tyre sheet record
+      parameters:
+        - $ref: "#/components/parameters/TireRecordId"
+      responses:
+        "204":
+          description: Record removed
+        "404":
+          description: Record not found
   /activity-log:
     get:
       operationId: listActivityLog
@@ -1030,6 +1225,24 @@ components:
         type: integer
     PartId:
       name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    TireId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    TireServiceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    TireRecordId:
+      name: recordId
       in: path
       required: true
       schema:
@@ -1364,6 +1577,9 @@ components:
           type: number
         unitPrice:
           type: number
+        tireId:
+          type: ["integer", "null"]
+          description: Tyre taken from the tyre stock; its quantity is decreased
     Technician:
       type: object
       required: [id, name, phone, specialization, active, activeVehicleCount, bayId, bayName]
@@ -1947,6 +2163,180 @@ components:
           type: integer
         unitPrice:
           type: number
+    Tire:
+      type: object
+      required: [id, width, profile, rim, loadSpeed, brand, model, season, condition, dot, treadMm, quantity, reorderThreshold, unitPrice]
+      properties:
+        id:
+          type: integer
+        width:
+          type: integer
+        profile:
+          type: integer
+        rim:
+          type: integer
+        loadSpeed:
+          type: ["string", "null"]
+        brand:
+          type: string
+        model:
+          type: ["string", "null"]
+        season:
+          type: string
+          enum: [summer, winter, all_season]
+        condition:
+          type: string
+          enum: [new, used]
+        dot:
+          type: ["string", "null"]
+        treadMm:
+          type: ["number", "null"]
+        quantity:
+          type: integer
+        reorderThreshold:
+          type: integer
+        unitPrice:
+          type: number
+    TireInput:
+      type: object
+      required: [width, profile, rim, brand, season, condition, quantity, reorderThreshold, unitPrice]
+      properties:
+        width:
+          type: integer
+          minimum: 100
+          maximum: 400
+        profile:
+          type: integer
+          minimum: 20
+          maximum: 100
+        rim:
+          type: integer
+          minimum: 10
+          maximum: 26
+        loadSpeed:
+          type: ["string", "null"]
+        brand:
+          type: string
+          minLength: 1
+        model:
+          type: ["string", "null"]
+        season:
+          type: string
+          enum: [summer, winter, all_season]
+        condition:
+          type: string
+          enum: [new, used]
+        dot:
+          type: ["string", "null"]
+        treadMm:
+          type: ["number", "null"]
+        quantity:
+          type: integer
+          minimum: 0
+        reorderThreshold:
+          type: integer
+          minimum: 0
+        unitPrice:
+          type: number
+          minimum: 0
+    TireService:
+      type: object
+      required: [id, name, price, sortOrder]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        sortOrder:
+          type: integer
+    TireServiceInput:
+      type: object
+      required: [name, price]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        price:
+          type: number
+          minimum: 0
+    TireWheel:
+      type: object
+      required: [position, size, brand, dot, treadMm, pressureBar]
+      properties:
+        position:
+          type: string
+          enum: [FL, FR, RL, RR, SPARE]
+        size:
+          type: string
+        brand:
+          type: ["string", "null"]
+        dot:
+          type: ["string", "null"]
+        treadMm:
+          type: ["number", "null"]
+        pressureBar:
+          type: ["number", "null"]
+    VehicleTireRecord:
+      type: object
+      required: [id, vehicleId, date, mileage, kind, season, note, wheels]
+      properties:
+        id:
+          type: integer
+        vehicleId:
+          type: integer
+        date:
+          type: string
+        mileage:
+          type: ["integer", "null"]
+        kind:
+          type: string
+          enum: [mounted, check]
+        season:
+          type: ["string", "null"]
+        note:
+          type: ["string", "null"]
+        wheels:
+          type: array
+          items:
+            $ref: "#/components/schemas/TireWheel"
+    VehicleTireRecordInput:
+      type: object
+      required: [date, kind, wheels]
+      properties:
+        date:
+          type: string
+          minLength: 10
+        mileage:
+          type: ["integer", "null"]
+        kind:
+          type: string
+          enum: [mounted, check]
+        season:
+          type: ["string", "null"]
+        note:
+          type: ["string", "null"]
+        wheels:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/TireWheel"
+    TireSheetSummary:
+      type: object
+      required: [vehicleId, vehicleLabel, plate, customerName, record]
+      properties:
+        vehicleId:
+          type: integer
+        vehicleLabel:
+          type: string
+        plate:
+          type: string
+        customerName:
+          type: string
+        record:
+          $ref: "#/components/schemas/VehicleTireRecord"
     PartInput:
       type: object
       required: [name, quantity, reorderThreshold, unitPrice]

@@ -60,9 +60,16 @@ import type {
   Technician,
   TechnicianInput,
   TechnicianUpdate,
+  Tire,
+  TireInput,
+  TireService,
+  TireServiceInput,
+  TireSheetSummary,
   Vehicle,
   VehicleInput,
   VehiclePhoto,
+  VehicleTireRecord,
+  VehicleTireRecordInput,
   VehicleUpdate,
   WorkshopSettings,
   WorkshopSettingsUpdate
@@ -3628,6 +3635,885 @@ export const useRemoveVehiclePhoto = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getRemoveVehiclePhotoMutationOptions(options));
+    }
+
+export const getListTiresUrl = () => {
+
+
+
+
+  return `/api/tires`
+}
+
+/**
+ * @summary List the tyre stock
+ */
+export const listTires = async ( options?: Parameters<typeof customFetch>[1]): Promise<Tire[]> => {
+
+  return customFetch<Tire[]>(getListTiresUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTiresQueryKey = () => {
+    return [
+    `/api/tires`
+    ] as const;
+    }
+
+
+export const getListTiresQueryOptions = <TData = Awaited<ReturnType<typeof listTires>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTires>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTiresQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTires>>> = ({ signal }) => listTires({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTires>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTiresQueryResult = NonNullable<Awaited<ReturnType<typeof listTires>>>
+export type ListTiresQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List the tyre stock
+ */
+
+export function useListTires<TData = Awaited<ReturnType<typeof listTires>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTires>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTiresQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTireUrl = () => {
+
+
+
+
+  return `/api/tires`
+}
+
+/**
+ * @summary Add tyres to stock
+ */
+export const createTire = async (tireInput: TireInput, options?: Parameters<typeof customFetch>[1]): Promise<Tire> => {
+
+  return customFetch<Tire>(getCreateTireUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(tireInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTireMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTire>>, TError,{data: BodyType<TireInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTire>>, TError,{data: BodyType<TireInput>}, TContext> => {
+
+const mutationKey = ['createTire'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTire>>, {data: BodyType<TireInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTire(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTireMutationResult = NonNullable<Awaited<ReturnType<typeof createTire>>>
+    export type CreateTireMutationBody = BodyType<TireInput>
+    export type CreateTireMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add tyres to stock
+ */
+export const useCreateTire = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTire>>, TError,{data: BodyType<TireInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTire>>,
+        TError,
+        {data: BodyType<TireInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTireMutationOptions(options));
+    }
+
+export const getUpdateTireUrl = (id: number,) => {
+
+
+
+
+  return `/api/tires/${id}`
+}
+
+/**
+ * @summary Update a tyre stock entry
+ */
+export const updateTire = async (id: number,
+    tireInput: TireInput, options?: Parameters<typeof customFetch>[1]): Promise<Tire> => {
+
+  return customFetch<Tire>(getUpdateTireUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(tireInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateTireMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTire>>, TError,{id: number;data: BodyType<TireInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTire>>, TError,{id: number;data: BodyType<TireInput>}, TContext> => {
+
+const mutationKey = ['updateTire'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTire>>, {id: number;data: BodyType<TireInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateTire(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTireMutationResult = NonNullable<Awaited<ReturnType<typeof updateTire>>>
+    export type UpdateTireMutationBody = BodyType<TireInput>
+    export type UpdateTireMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a tyre stock entry
+ */
+export const useUpdateTire = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTire>>, TError,{id: number;data: BodyType<TireInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateTire>>,
+        TError,
+        {id: number;data: BodyType<TireInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateTireMutationOptions(options));
+    }
+
+export const getDeleteTireUrl = (id: number,) => {
+
+
+
+
+  return `/api/tires/${id}`
+}
+
+/**
+ * @summary Remove a tyre stock entry
+ */
+export const deleteTire = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteTireUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteTireMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTire>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTire>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteTire'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTire>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteTire(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTireMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTire>>>
+
+    export type DeleteTireMutationError = ErrorType<void>
+
+    /**
+ * @summary Remove a tyre stock entry
+ */
+export const useDeleteTire = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTire>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTire>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteTireMutationOptions(options));
+    }
+
+export const getListTireServicesUrl = () => {
+
+
+
+
+  return `/api/tire-services`
+}
+
+/**
+ * @summary Tyre-shop price list (created with defaults the first time)
+ */
+export const listTireServices = async ( options?: Parameters<typeof customFetch>[1]): Promise<TireService[]> => {
+
+  return customFetch<TireService[]>(getListTireServicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTireServicesQueryKey = () => {
+    return [
+    `/api/tire-services`
+    ] as const;
+    }
+
+
+export const getListTireServicesQueryOptions = <TData = Awaited<ReturnType<typeof listTireServices>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTireServices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTireServicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTireServices>>> = ({ signal }) => listTireServices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTireServices>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTireServicesQueryResult = NonNullable<Awaited<ReturnType<typeof listTireServices>>>
+export type ListTireServicesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Tyre-shop price list (created with defaults the first time)
+ */
+
+export function useListTireServices<TData = Awaited<ReturnType<typeof listTireServices>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTireServices>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTireServicesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTireServiceUrl = () => {
+
+
+
+
+  return `/api/tire-services`
+}
+
+/**
+ * @summary Add a tyre-shop job to the price list
+ */
+export const createTireService = async (tireServiceInput: TireServiceInput, options?: Parameters<typeof customFetch>[1]): Promise<TireService> => {
+
+  return customFetch<TireService>(getCreateTireServiceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(tireServiceInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTireServiceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTireService>>, TError,{data: BodyType<TireServiceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTireService>>, TError,{data: BodyType<TireServiceInput>}, TContext> => {
+
+const mutationKey = ['createTireService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTireService>>, {data: BodyType<TireServiceInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTireService(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTireServiceMutationResult = NonNullable<Awaited<ReturnType<typeof createTireService>>>
+    export type CreateTireServiceMutationBody = BodyType<TireServiceInput>
+    export type CreateTireServiceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a tyre-shop job to the price list
+ */
+export const useCreateTireService = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTireService>>, TError,{data: BodyType<TireServiceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTireService>>,
+        TError,
+        {data: BodyType<TireServiceInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTireServiceMutationOptions(options));
+    }
+
+export const getUpdateTireServiceUrl = (id: number,) => {
+
+
+
+
+  return `/api/tire-services/${id}`
+}
+
+/**
+ * @summary Update a tyre-shop job
+ */
+export const updateTireService = async (id: number,
+    tireServiceInput: TireServiceInput, options?: Parameters<typeof customFetch>[1]): Promise<TireService> => {
+
+  return customFetch<TireService>(getUpdateTireServiceUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(tireServiceInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateTireServiceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTireService>>, TError,{id: number;data: BodyType<TireServiceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTireService>>, TError,{id: number;data: BodyType<TireServiceInput>}, TContext> => {
+
+const mutationKey = ['updateTireService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTireService>>, {id: number;data: BodyType<TireServiceInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateTireService(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTireServiceMutationResult = NonNullable<Awaited<ReturnType<typeof updateTireService>>>
+    export type UpdateTireServiceMutationBody = BodyType<TireServiceInput>
+    export type UpdateTireServiceMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a tyre-shop job
+ */
+export const useUpdateTireService = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTireService>>, TError,{id: number;data: BodyType<TireServiceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateTireService>>,
+        TError,
+        {id: number;data: BodyType<TireServiceInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateTireServiceMutationOptions(options));
+    }
+
+export const getDeleteTireServiceUrl = (id: number,) => {
+
+
+
+
+  return `/api/tire-services/${id}`
+}
+
+/**
+ * @summary Remove a tyre-shop job
+ */
+export const deleteTireService = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteTireServiceUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteTireServiceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTireService>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTireService>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteTireService'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTireService>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteTireService(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTireServiceMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTireService>>>
+
+    export type DeleteTireServiceMutationError = ErrorType<void>
+
+    /**
+ * @summary Remove a tyre-shop job
+ */
+export const useDeleteTireService = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTireService>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTireService>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteTireServiceMutationOptions(options));
+    }
+
+export const getListLatestTireRecordsUrl = () => {
+
+
+
+
+  return `/api/tire-records/latest`
+}
+
+/**
+ * @summary The current tyre sheet of every vehicle that has one
+ */
+export const listLatestTireRecords = async ( options?: Parameters<typeof customFetch>[1]): Promise<TireSheetSummary[]> => {
+
+  return customFetch<TireSheetSummary[]>(getListLatestTireRecordsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLatestTireRecordsQueryKey = () => {
+    return [
+    `/api/tire-records/latest`
+    ] as const;
+    }
+
+
+export const getListLatestTireRecordsQueryOptions = <TData = Awaited<ReturnType<typeof listLatestTireRecords>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLatestTireRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLatestTireRecordsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLatestTireRecords>>> = ({ signal }) => listLatestTireRecords({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLatestTireRecords>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLatestTireRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof listLatestTireRecords>>>
+export type ListLatestTireRecordsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary The current tyre sheet of every vehicle that has one
+ */
+
+export function useListLatestTireRecords<TData = Awaited<ReturnType<typeof listLatestTireRecords>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLatestTireRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLatestTireRecordsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListVehicleTireRecordsUrl = (id: number,) => {
+
+
+
+
+  return `/api/vehicles/${id}/tire-records`
+}
+
+/**
+ * @summary Tyre sheet history of a vehicle, newest first
+ */
+export const listVehicleTireRecords = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<VehicleTireRecord[]> => {
+
+  return customFetch<VehicleTireRecord[]>(getListVehicleTireRecordsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListVehicleTireRecordsQueryKey = (id: number,) => {
+    return [
+    `/api/vehicles/${id}/tire-records`
+    ] as const;
+    }
+
+
+export const getListVehicleTireRecordsQueryOptions = <TData = Awaited<ReturnType<typeof listVehicleTireRecords>>, TError = ErrorType<void>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listVehicleTireRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListVehicleTireRecordsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listVehicleTireRecords>>> = ({ signal }) => listVehicleTireRecords(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listVehicleTireRecords>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListVehicleTireRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof listVehicleTireRecords>>>
+export type ListVehicleTireRecordsQueryError = ErrorType<void>
+
+
+/**
+ * @summary Tyre sheet history of a vehicle, newest first
+ */
+
+export function useListVehicleTireRecords<TData = Awaited<ReturnType<typeof listVehicleTireRecords>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listVehicleTireRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListVehicleTireRecordsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAddVehicleTireRecordUrl = (id: number,) => {
+
+
+
+
+  return `/api/vehicles/${id}/tire-records`
+}
+
+/**
+ * @summary Record mounted tyres or a tyre check on a vehicle
+ */
+export const addVehicleTireRecord = async (id: number,
+    vehicleTireRecordInput: VehicleTireRecordInput, options?: Parameters<typeof customFetch>[1]): Promise<VehicleTireRecord> => {
+
+  return customFetch<VehicleTireRecord>(getAddVehicleTireRecordUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(vehicleTireRecordInput)
+  }
+);}
+
+
+
+
+
+export const getAddVehicleTireRecordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addVehicleTireRecord>>, TError,{id: number;data: BodyType<VehicleTireRecordInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addVehicleTireRecord>>, TError,{id: number;data: BodyType<VehicleTireRecordInput>}, TContext> => {
+
+const mutationKey = ['addVehicleTireRecord'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addVehicleTireRecord>>, {id: number;data: BodyType<VehicleTireRecordInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addVehicleTireRecord(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddVehicleTireRecordMutationResult = NonNullable<Awaited<ReturnType<typeof addVehicleTireRecord>>>
+    export type AddVehicleTireRecordMutationBody = BodyType<VehicleTireRecordInput>
+    export type AddVehicleTireRecordMutationError = ErrorType<void>
+
+    /**
+ * @summary Record mounted tyres or a tyre check on a vehicle
+ */
+export const useAddVehicleTireRecord = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addVehicleTireRecord>>, TError,{id: number;data: BodyType<VehicleTireRecordInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addVehicleTireRecord>>,
+        TError,
+        {id: number;data: BodyType<VehicleTireRecordInput>},
+        TContext
+      > => {
+      return useMutation(getAddVehicleTireRecordMutationOptions(options));
+    }
+
+export const getDeleteVehicleTireRecordUrl = (recordId: number,) => {
+
+
+
+
+  return `/api/vehicle-tire-records/${recordId}`
+}
+
+/**
+ * @summary Remove a tyre sheet record
+ */
+export const deleteVehicleTireRecord = async (recordId: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteVehicleTireRecordUrl(recordId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteVehicleTireRecordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVehicleTireRecord>>, TError,{recordId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteVehicleTireRecord>>, TError,{recordId: number}, TContext> => {
+
+const mutationKey = ['deleteVehicleTireRecord'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteVehicleTireRecord>>, {recordId: number}> = (props) => {
+          const {recordId} = props ?? {};
+
+          return  deleteVehicleTireRecord(recordId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteVehicleTireRecordMutationResult = NonNullable<Awaited<ReturnType<typeof deleteVehicleTireRecord>>>
+
+    export type DeleteVehicleTireRecordMutationError = ErrorType<void>
+
+    /**
+ * @summary Remove a tyre sheet record
+ */
+export const useDeleteVehicleTireRecord = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteVehicleTireRecord>>, TError,{recordId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteVehicleTireRecord>>,
+        TError,
+        {recordId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteVehicleTireRecordMutationOptions(options));
     }
 
 export const getListActivityLogUrl = () => {

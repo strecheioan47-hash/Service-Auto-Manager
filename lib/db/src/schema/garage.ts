@@ -12,6 +12,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 import { workshopId } from "./tenant";
+import { tiresTable } from "./tires";
 import { z } from "zod/v4";
 
 export const customersTable = pgTable("customers", {
@@ -97,6 +98,8 @@ export const serviceVisitItemsTable = pgTable("service_visit_items", {
   quantity: numeric("quantity", { precision: 10, scale: 2 }).notNull().default("1"),
   unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull().default("0"),
   total: numeric("total", { precision: 10, scale: 2 }).notNull().default("0"),
+  // Set when the line is a tyre taken from the tyre stock (stock was decreased).
+  tireId: integer("tire_id").references(() => tiresTable.id, { onDelete: "set null" }),
 });
 
 export const appointmentsTable = pgTable("appointments", {

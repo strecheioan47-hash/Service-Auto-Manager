@@ -12,4 +12,9 @@ export interface ServiceVisitItemInput {
   description: string;
   quantity: number;
   unitPrice: number;
+  /**
+     * Tyre taken from the tyre stock; its quantity is decreased
+     * @nullable
+     */
+  tireId?: number | null;
 }
