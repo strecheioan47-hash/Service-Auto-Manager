@@ -133,7 +133,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function IconMark() {
-  return <div className="brand-mark" aria-hidden="true"><span>S</span><div className="brand-wheel" /></div>;
+  return <div className="brand-mark" aria-hidden="true"><span>TSM</span><div className="brand-wheel" /></div>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
